@@ -162,6 +162,15 @@ textarea:focus{outline:2px solid var(--c1)}
 @media(max-width:760px){.cal{grid-template-columns:minmax(0,1fr)}.day{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.day.empty{display:none}.dn{width:40px}.dw{width:56px}.ck{flex:1 1 180px}.how{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.nav{display:none}}
 @media(max-width:520px){.pipe{grid-template-columns:minmax(0,1fr)}.mini{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:minmax(0,1fr)}.ov{padding:0}.dos{border-radius:0}}
 @media(prefers-reduced-motion:reduce){.tc{transition:none}}
+.pc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:16px}
+.pcc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;border-top:6px solid var(--vc);display:flex;flex-direction:column;gap:10px}
+.pcc .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.pcc .no{font-size:13px;color:var(--mut);font-weight:700}
+.pcc h3{font-size:18px;font-weight:800;margin-top:2px}.pcc .vd{font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap;background:var(--vb);color:var(--vc)}
+.pcn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pcn div{background:var(--bg);border-radius:10px;padding:8px 10px}.pcn b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.pcn span{font-size:12px;color:var(--mut);font-weight:600}
+.cov{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--line)}.cov i{display:block}.covl{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);font-weight:600}.covl i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.pcc details{font-size:14px}.pcc summary{cursor:pointer;font-weight:700;color:var(--c1)}.pcc table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}.pcc td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}.pcc td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pcc .fl{margin:0;padding-left:18px;font-size:14px}.pcc .fl li{margin:2px 0}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.calcsum{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px;margin:0 0 18px}.calcsum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.calcsum b{display:block;font-size:24px;font-weight:800}.calcsum span{font-size:13px;color:var(--mut);font-weight:600}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
@@ -189,7 +198,7 @@ textarea:focus{outline:2px solid var(--c1)}
 
 <header class="top"><div class="wrap topin">
 <a class="brand" href="#top"><span class="logo"><svg class="i"><use href="#i-shield"/></svg></span><span><b>Тендерный ассистент</b><small>B2B-Center · отбор и подготовка заявок</small></span></a>
-<nav class="nav"><a href="#stages">Этапы</a><a href="#list">Закупки</a><a href="#tasks">Задания</a><a href="#reg">Реестр</a><a href="#cal-s">Календарь</a><a href="#rules">Как отбираем</a><a href="#out">Не берём</a></nav>
+<nav class="nav"><a href="#stages">Этапы</a><a href="#list">Закупки</a><a href="#calc">Расчёт</a><a href="#tasks">Задания</a><a href="#reg">Реестр</a><a href="#cal-s">Календарь</a><a href="#rules">Как отбираем</a><a href="#out">Не берём</a></nav>
 <span class="rgt"><span class="datechip" id="today">8 декабря 2026</span><button class="authb" id="authb">Войти</button></span><div class="authp" id="authp"></div>
 </div></header>
 
@@ -217,6 +226,13 @@ textarea:focus{outline:2px solid var(--c1)}
 <p class="sub">Отсортированы по сроку подачи. Полоса слева: зелёная — основная, жёлтая — резерв.</p>
 <div class="tabs" id="tabs"></div>
 <div class="grid" id="grid"></div>
+</div></section>
+
+<section id="calc" style="padding-top:0"><div class="wrap">
+<h2>Расчёт цен</h2>
+<p class="sub">Этап 3. Закупочные цены из прайсов (СТК, трубозапор и др.), кабинета Лунды и сайтов поставщиков. Все суммы с НДС. Зелёным отмечены позиции с ценой, жёлтым — оценка, красным — запросить у поставщика. Расчёт от 9 декабря.</p>
+<div class="calcsum" id="calcsum"></div>
+<div class="pc" id="pcg"></div>
 </div></section>
 
 <section id="tasks" style="padding-top:0"><div class="wrap">
@@ -288,6 +304,22 @@ textarea:focus{outline:2px solid var(--c1)}
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Досье закупки"><div class="dos" id="dos"></div></div>
 
+<script>
+(function(){const P=/*PRICING*/null;if(!P)return;const f=n=>n==null?'—':Math.round(n).toLocaleString('ru-RU')+' ₽';
+const V={go:['Можно подавать','var(--ok)','var(--okbg)'],goest:['Выгодно по оценке','var(--ok)','var(--okbg)'],thin:['Мало запаса','var(--warn)','var(--warnbg)'],no:['Дороже НМЦ','var(--bad)','var(--badbg)'],wait:['Ждём цены поставщиков','var(--warn)','var(--warnbg)'],req:['Нужны запросы','var(--bad)','var(--badbg)']};
+const C={ok:'var(--ok)',est:'var(--warn)',req:'var(--bad)'},SN={ok:'цена есть',est:'оценка',req:'запросить'};
+const go=P.filter(t=>t.verdict==='go'||t.verdict==='goest').length,pos=P.reduce((a,t)=>a+t.npos,0),okp=P.reduce((a,t)=>a+t.nok,0),rq=P.reduce((a,t)=>a+t.nreq,0);
+document.getElementById('calcsum').innerHTML=`<div><b>${P.length}</b><span>закупок в расчёте (подача с 15.12)</span></div><div><b style="color:var(--ok)">${go}</b><span>выгодны по расчёту</span></div><div><b>${okp} из ${pos}</b><span>строк с ценой из прайса</span></div><div><b style="color:var(--bad)">${rq}</b><span>строк — запросить у поставщика</span></div>`;
+document.getElementById('pcg').innerHTML=P.map(t=>{const v=V[t.verdict];const n=t.npos;
+const nums=t.verdict==='no'?`<div class="pcn"><div><b>${f(t.cost)}</b><span>закупка + доставка</span></div><div><b>${f(t.nmc)}</b><span>НМЦ</span></div><div><b style="color:var(--bad)">${t.gap}%</b><span>дороже НМЦ</span></div></div>`:t.rec?`<div class="pcn"><div><b>${f(t.cost)}</b><span>закупка + доставка</span></div><div><b>${f(t.rec)}</b><span>цена подачи</span></div><div><b style="color:var(--ok)">${t.mpct}%</b><span>маржа, ${f(t.margin)}</span></div></div>`:`<div class="pcn"><div><b>${f(t.nmc)}</b><span>НМЦ</span></div><div><b>${t.cost?f(t.cost):'—'}</b><span>посчитано пока</span></div><div><b>${t.nreq}</b><span>строк без цены</span></div></div>`;
+const rows=t.pos.map(p=>`<tr><td><span class="dot" style="background:${C[p.s]}"></span>${p.n}<br><small style="color:var(--mut)">${p.src}</small></td><td class="r">${p.q} ${p.u}</td><td class="r">${p.c?f(p.c):SN[p.s]}</td><td class="r">${p.nmc?f(p.nmc):''}</td></tr>`).join('');
+return `<article class="pcc" style="--vc:${v[1]};--vb:${v[2]}"><div class="hd"><div><div class="no">№ ${t.no} · подача до ${t.dl}</div><h3>${t.title}</h3></div><span class="vd">${v[0]}</span></div>
+<div style="font-size:14px;color:var(--mut)">${t.sub}. ${t.bids}.</div>${nums}
+<div class="cov"><i style="width:${t.nok/n*100}%;background:var(--ok)"></i><i style="width:${t.nest/n*100}%;background:var(--warn)"></i><i style="width:${t.nreq/n*100}%;background:var(--bad)"></i></div>
+<div class="covl"><span><i style="background:var(--ok)"></i>цена есть ${t.nok}</span><span><i style="background:var(--warn)"></i>оценка ${t.nest}</span><span><i style="background:var(--bad)"></i>запросить ${t.nreq}</span>${t.nmc&&t.rec?`<span>НМЦ ${f(t.nmc)}</span>`:''}</div>
+<ul class="fl">${t.flags.map(x=>`<li>${x}</li>`).join('')}</ul>
+<details><summary>Позиции и источники цен</summary><table><tr><td><b>Позиция</b></td><td class="r"><b>Кол-во</b></td><td class="r"><b>Закупка/ед.</b></td><td class="r"><b>НМЦ/ед.</b></td></tr>${rows}</table></details></article>`}).join('')})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 {
