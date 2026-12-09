@@ -18,9 +18,11 @@ for t in T:
            cost=round(cost),nok=nok,nest=nest,nreq=nreq,npos=len(t['pos']),full=full,
            pos=[dict(n=p[0],q=p[1],u=p[2],nmc=round(p[3]*VAT,2) if p[3] else None,c=p[4] or None,s=p[5],src=p[6]) for p in t['pos']])
     if full and nmc:
-        mn=cost*(1+MIN_MARK); rec=max(mn,nmc*0.97)
-        r.update(minp=round(mn),rec=round(rec),margin=round(rec-cost),mpct=round((rec-cost)/rec*100,1),gap=round((nmc-cost)/nmc*100,1),
-                 verdict='go' if cost<nmc*0.85 else ('thin' if cost<nmc else 'no'))
+        mn=cost*(1+MIN_MARK); rec=min(max(mn,nmc*0.97),nmc)
+        v='go' if cost<nmc*0.85 else ('thin' if cost<nmc else 'no')
+        if v=='go' and nest>nok: v='goest'
+        r.update(minp=round(mn),gap=round((nmc-cost)/nmc*100,1),verdict=v)
+        if cost<nmc: r.update(rec=round(rec),margin=round(rec-cost),mpct=round((rec-cost)/rec*100,1))
     else:
         r.update(verdict='wait' if nmc or nok else 'req')
     summ.append(r)
