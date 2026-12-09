@@ -204,7 +204,7 @@ textarea:focus{outline:2px solid var(--c1)}
 
 <div class="intro" id="top"><div class="wrap introg">
 <div>
-<h1>Отбор на 9 декабря: {{M}} основных и {{RS}} в резерве, подача с 15.12</h1>
+<h1>Отбор на 9 декабря: {{M}} основных и {{RS}} в резерве, подача с 13.12</h1>
 <p>Это рабочая система по площадке B2B-Center. Каждый день она ищет закупки по номенклатуре ваших прайсов, проверяет условия, документы и заказчика, отбирает те, где будет договор, затем считает цену, находит недостающие позиции у поставщиков и готовит документы к подаче. Нажмите на любую закупку, чтобы открыть досье.</p>
 </div>
 <div class="kpis">
@@ -270,7 +270,8 @@ textarea:focus{outline:2px solid var(--c1)}
 <li style="--fc:var(--ok)"><b>+40</b><span>Добавлены с пометкой «экспресс»: 12 основных (процедура закупки с договором) и 28 в резерве (запрос предложений и запрос цен). Заказчиков у них ещё проверю.</span></li>
 <li style="--fc:var(--c2)"><b>108</b><span>Старый формат площадки разобран 9.12: 14 с подачей с 15.12, из них 5 «Квадры» — исследование рынка (не берём), 2 не по профилю, 7 добавлены.</span></li>
 <li style="--fc:var(--c3)"><b>516</b><span>Полная проверка профиля 9.12: частичные и слабые совпадения и «работы». С подачей с 15.12 осталось 109; по карточкам, позициям и заказчикам разобраны все. Добавлено 18 (насосы, фасонные детали, трубы ПП, КИП, котлы), отсеяно 26: исследования рынка, изготовление по чертежам, импорт по артикулам, работы с монтажом, ненадёжные заказчики.</span></li>
-<li style="--fc:var(--bad)"><b>15.12</b><span>Ваше решение 9.12: берём только закупки с подачей не раньше 15 декабря, чтобы успеть оформить тариф и электронную подпись. Более ранние убраны со страницы.</span></li>
+<li style="--fc:var(--c1)"><b>172</b><span>Все открытые закупки по 223‑ФЗ на площадке просмотрены 9.12. По нашим товарам с подачей с 13.12 подходят 11, почти все у Т Плюс; новые — КИП Ульяновск, насосы MOVITEC и фильтры BFD (Пермь). Тариф «Партнеры 223‑ФЗ» (21 тыс./квартал) окупается одной выигранной закупкой.</span></li>
+<li style="--fc:var(--bad)"><b>13.12</b><span>Ваше решение 9.12: берём закупки с подачей не раньше 13 декабря (раньше было 15.12), чтобы успеть оформить тариф и электронную подпись. Более ранние убраны со страницы.</span></li>
 <li style="--fc:var(--ok)"><b>{{N}}</b><span>Осталось к работе: по каждой проверены условия в карточке и заказчик (суды, исполнительные производства, налоги). Не берём ещё 2: БелГидроСтрой (только собирает цены) и АО «ОЭС» (273 исполнительных производства).</span></li>
 </ol></div>
 <div class="box"><h3>Какие процедуры ведут к договору</h3>
@@ -309,7 +310,7 @@ textarea:focus{outline:2px solid var(--c1)}
 const V={go:['Можно подавать','var(--ok)','var(--okbg)'],goest:['Выгодно по оценке','var(--ok)','var(--okbg)'],thin:['Мало запаса','var(--warn)','var(--warnbg)'],no:['Дороже НМЦ','var(--bad)','var(--badbg)'],wait:['Ждём цены поставщиков','var(--warn)','var(--warnbg)'],req:['Нужны запросы','var(--bad)','var(--badbg)']};
 const C={ok:'var(--ok)',site:'var(--c1)',web:'var(--warn)',est:'var(--warn)',req:'var(--bad)'},SN={ok:'прайс',site:'сайт партнёра',web:'интернет',est:'оценка',req:'запросить'};
 const go=P.filter(t=>t.verdict==='go'||t.verdict==='goest').length,pos=P.reduce((a,t)=>a+t.npos,0),okp=P.reduce((a,t)=>a+t.nok+(t.nsite||0),0),rq=P.reduce((a,t)=>a+t.nreq,0);
-document.getElementById('calcsum').innerHTML=`<div><b>${P.length}</b><span>закупок в расчёте (подача с 15.12)</span></div><div><b style="color:var(--ok)">${go}</b><span>выгодны по расчёту</span></div><div><b>${okp} из ${pos}</b><span>строк с ценой из прайса или у партнёров</span></div><div><b style="color:var(--bad)">${rq}</b><span>строк — запросить у поставщика</span></div>`;
+document.getElementById('calcsum').innerHTML=`<div><b>${P.length}</b><span>закупок в расчёте (подача с 13.12)</span></div><div><b style="color:var(--ok)">${go}</b><span>выгодны по расчёту</span></div><div><b>${okp} из ${pos}</b><span>строк с ценой из прайса или у партнёров</span></div><div><b style="color:var(--bad)">${rq}</b><span>строк — запросить у поставщика</span></div>`;
 document.getElementById('pcg').innerHTML=P.map(t=>{const v=V[t.verdict];const n=t.npos;
 const nums=t.verdict==='no'?`<div class="pcn"><div><b>${f(t.cost)}</b><span>закупка + доставка</span></div><div><b>${f(t.nmc)}</b><span>НМЦ</span></div><div><b style="color:var(--bad)">${t.gap}%</b><span>дороже НМЦ</span></div></div>`:t.rec?`<div class="pcn"><div><b>${f(t.cost)}</b><span>закупка + доставка</span></div><div><b>${f(t.rec)}</b><span>цена подачи</span></div><div><b style="color:var(--ok)">${t.mpct}%</b><span>маржа, ${f(t.margin)}</span></div></div>`:`<div class="pcn"><div><b>${f(t.nmc)}</b><span>НМЦ</span></div><div><b>${t.cost?f(t.cost):'—'}</b><span>посчитано пока</span></div><div><b>${t.nreq}</b><span>строк без цены</span></div></div>`;
 const rows=t.pos.map(p=>`<tr><td><span class="dot" style="background:${C[p.s]}"></span>${p.n}${p.m&&p.m!=='—'?` <span class="pill" style="background:${p.m==='Аналог'?'var(--warnbg)':'var(--okbg)'};padding:1px 8px">${p.m}</span>`:''}${p.so&&p.so!=='не найдено'?`<br><b style="font-size:12px">${p.so}${p.a?' · '+p.a:''}</b>`:''}<br><small style="color:var(--mut)">${p.src}</small></td><td class="r">${p.q} ${p.u}</td><td class="r">${p.c?f(p.c):SN[p.s]}</td><td class="r">${p.nmc?f(p.nmc):''}</td></tr>`).join('');
