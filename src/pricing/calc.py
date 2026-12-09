@@ -5,22 +5,23 @@ from openpyxl import Workbook
 from openpyxl.styles import Font,PatternFill,Alignment,Border,Side
 OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/pricing'
 os.makedirs(OUT,exist_ok=True)
-ST={'ok':'Цена есть','est':'Оценка','req':'Запросить у поставщика'}
-FILL={'ok':'DCFCE7','est':'FEF3C7','req':'FEE2E2'}
+ST={'ok':'Прайс поставщика','site':'Сайт партнёра','web':'Интернет','est':'Оценка','req':'Нужно запрашивать'}
+FILL={'ok':'DCFCE7','site':'DBEAFE','web':'FEF3C7','est':'FEF3C7','req':'FEE2E2'}
 MIN_MARK=0.10
 summ=[]
 for t in T:
     cost=sum(q*c for _,q,_,_,c,_,_ in t['pos'])+t['delivery_cost']
-    nreq=sum(1 for p in t['pos'] if p[5]=='req'); nest=sum(1 for p in t['pos'] if p[5]=='est'); nok=sum(1 for p in t['pos'] if p[5]=='ok')
+    nreq=sum(1 for p in t['pos'] if p[5]=='req'); nest=sum(1 for p in t['pos'] if p[5] in ('est','web'))
+    nsite=sum(1 for p in t['pos'] if p[5]=='site'); nok=sum(1 for p in t['pos'] if p[5]=='ok')
     full = nreq==0
     nmc=t['nmc']
     r=dict(no=t['no'],title=t['title'],dl=t['dl'],nmc=nmc,bids=t['bids'],sub=t['sub'],deliv=t['deliv'],flags=t['flags'],
-           cost=round(cost),nok=nok,nest=nest,nreq=nreq,npos=len(t['pos']),full=full,
+           cost=round(cost),nok=nok,nsite=nsite,nest=nest,nreq=nreq,npos=len(t['pos']),full=full,
            pos=[dict(n=p[0],q=p[1],u=p[2],nmc=round(p[3]*VAT,2) if p[3] else None,c=p[4] or None,s=p[5],src=p[6]) for p in t['pos']])
     if full and nmc:
         mn=cost*(1+MIN_MARK); rec=min(max(mn,nmc*0.97),nmc)
         v='go' if cost<nmc*0.85 else ('thin' if cost<nmc else 'no')
-        if v=='go' and nest>nok: v='goest'
+        if v=='go' and nest>nok+nsite: v='goest'
         r.update(minp=round(mn),gap=round((nmc-cost)/nmc*100,1),verdict=v)
         if cost<nmc: r.update(rec=round(rec),margin=round(rec-cost),mpct=round((rec-cost)/rec*100,1))
     else:
