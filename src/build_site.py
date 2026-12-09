@@ -26,5 +26,7 @@ rows=[r for r in rows if _ok(r['dl'])]
 M=sum(r['g']=='main' for r in rows); RS=len(rows)-M
 data=json.dumps({'R':rows,'X':sel['X']},ensure_ascii=False).replace('</','<\\/')
 html=open(D+'site_template.html').read().replace('/*DATA*/null',data).replace('{{M}}',str(M)).replace('{{RS}}',str(RS)).replace('{{X}}',str(len(sel['X']))).replace('{{N}}',str(len(rows)))
+P=D+'data/pricing.json'
+if os.path.exists(P): html=html.replace('/*PRICING*/null',json.dumps(json.load(open(P)),ensure_ascii=False).replace('</','<\\/'))
 open(D+'../index.html','w').write(html)
 print('ok',len(rows))
