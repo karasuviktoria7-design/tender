@@ -30,6 +30,9 @@ h2{font-size:clamp(24px,2.6vw,32px);font-weight:800;letter-spacing:-.01em}
 .nav{display:flex;flex-wrap:wrap;gap:2px}
 .nav a{color:#dbe5f2;text-decoration:none;font-size:14px;font-weight:600;padding:10px 12px;border-radius:9px}
 .nav a:hover{background:rgba(255,255,255,.1)}
+.rgt{display:flex;gap:8px;align-items:center;margin-left:auto}.authb{font:inherit;font-size:13px;font-weight:700;background:#10b981;color:#fff;border:0;border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap}.authb.on{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25)}
+.authp{position:absolute;right:16px;top:64px;background:#fff;color:var(--ink);border-radius:14px;padding:16px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5);width:min(340px,92vw);z-index:60;display:none}.authp.open{display:block}.authp input{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0}.authp button{font:inherit;font-weight:700;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;width:100%}.authp p{margin:6px 0 0;font-size:13px;color:var(--mut)}
+.ed{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:12px}.ed label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--mut)}.ed select,.ed input,#nt{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}.ed select:disabled,.ed input:disabled,#nt:disabled{background:var(--bg);color:var(--mut)}.svb{font:inherit;font-weight:700;background:var(--c6);color:#fff;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;margin-top:10px}.svb:disabled{opacity:.5;cursor:default}.svm{margin-left:12px;font-size:14px;font-weight:600}
 .datechip{font-size:13px;font-weight:600;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 12px;white-space:nowrap}
 .intro{background:var(--navy);color:#fff;padding:clamp(24px,4vw,44px) 0 clamp(28px,4vw,44px)}
 .introg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
@@ -186,7 +189,7 @@ textarea:focus{outline:2px solid var(--c1)}
 <header class="top"><div class="wrap topin">
 <a class="brand" href="#top"><span class="logo"><svg class="i"><use href="#i-shield"/></svg></span><span><b>Тендерный ассистент</b><small>B2B-Center · отбор и подготовка заявок</small></span></a>
 <nav class="nav"><a href="#stages">Этапы</a><a href="#list">Закупки</a><a href="#reg">Реестр</a><a href="#cal-s">Календарь</a><a href="#rules">Как отбираем</a><a href="#out">Не берём</a></nav>
-<span class="datechip" id="today">8 декабря 2026</span>
+<span class="rgt"><span class="datechip" id="today">8 декабря 2026</span><button class="authb" id="authb">Войти</button></span><div class="authp" id="authp"></div>
 </div></header>
 
 <div class="intro" id="top"><div class="wrap introg">
@@ -219,7 +222,7 @@ textarea:focus{outline:2px solid var(--c1)}
 <h2>Реестр закупок</h2>
 <p class="sub">Что в работе, что подано, когда ждём итогов и подписания договора. Обновляю после каждого шага: расчёта, подачи, переторжки, итогов.</p>
 <div class="rst" id="rst"></div>
-<div class="tw"><table class="reg stack" id="regt"><thead><tr><th>№</th><th>Закупка</th><th>Группа</th><th>Статус</th><th>Подача до</th><th>НМЦ</th><th>Итоги</th><th>Договор</th><th>Результат</th></tr></thead><tbody></tbody></table></div>
+<div class="tw"><table class="reg stack" id="regt"><thead><tr><th>№</th><th>Закупка</th><th>Группа</th><th>Статус</th><th>Подача до</th><th>НМЦ</th><th>Итоги</th><th>Договор</th><th>Наша цена</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
 <section id="cal-s" style="padding-top:0"><div class="wrap">
@@ -275,6 +278,7 @@ textarea:focus{outline:2px solid var(--c1)}
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Досье закупки"><div class="dos" id="dos"></div></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 {
 const DATA=/*DATA*/null;
@@ -309,10 +313,15 @@ document.getElementById('excl').innerHTML=X.map(x=>'<div class="ex"><b>№ '+esc
 const SS={work:['В работе','var(--c1)'],sent:['Подано','var(--c2)'],wait:['Ждём итогов','var(--c3)'],won:['Выиграли','var(--c6)'],signed:['Договор подписан','#047857'],lost:['Не выиграли','var(--mut)']};
 const RES={'4713508':'29.12.2026','4709231':'15.01.2027, рассмотрение 28.12'};
 const SIGN={'4712607':'проект договора готов, без разногласий','4708028':'форма договора обязательна','4706986':'рамочный договор приложен'};
-R.forEach(t=>{t.st=t.st||'work'});
+const SB_URL='https://acleeoxwariruexkxgiy.supabase.co',SB_KEY='sb_publishable_ihrDzCGXTGIfG4kNNg0akw_nAeTlFez';
+const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
+let DB={},USER=null;
+const fd=d=>d?d.split('-').reverse().join('.'):'';
+const renderReg=()=>{R.forEach(t=>{t.st=(DB[t.no]&&DB[t.no].status)||'work'});
 document.getElementById('rst').innerHTML=Object.entries(SS).map(([k,v])=>'<span class="rs" style="--sc:'+v[1]+'"><i></i>'+v[0]+' <b>'+R.filter(t=>t.st===k).length+'</b></span>').join('');
-const L=['№','Закупка','Группа','Статус','Подача до','НМЦ','Итоги','Договор','Результат'];
-document.querySelector('#regt tbody').innerHTML=R.map(t=>{const s=SS[t.st];const cells=['<button data-no="'+t.no+'">'+t.no+'</button>',esc(t.sh)+' · '+esc(t.s),t.g==='main'?'Основная':'Резерв','<span class="stt" style="--sc:'+s[1]+'">'+s[0]+': '+ST[STAGE][0].toLowerCase()+'</span>',esc(t.dl),esc((t.nmc||['—'])[0]),esc(RES[t.no]||'дата не объявлена'),esc(SIGN[t.no]||'по итогам'),'—'];return '<tr>'+cells.map((c,i)=>'<td data-l="'+L[i]+'"'+(i===0||i===4?' class="n"':'')+'>'+c+'</td>').join('')+'</tr>'}).join('');
+const L=['№','Закупка','Группа','Статус','Подача до','НМЦ','Итоги','Договор','Наша цена'];
+document.querySelector('#regt tbody').innerHTML=R.map(t=>{const s=SS[t.st];const cells=['<button data-no="'+t.no+'">'+t.no+'</button>',esc(t.sh)+' · '+esc(t.s),t.g==='main'?'Основная':'Резерв','<span class="stt" style="--sc:'+s[1]+'">'+s[0]+': '+ST[STAGE][0].toLowerCase()+'</span>',esc(t.dl),esc((t.nmc||['—'])[0]),esc((DB[t.no]&&fd(DB[t.no].due_result))||RES[t.no]||'дата не объявлена'),esc((DB[t.no]&&fd(DB[t.no].due_contract))||SIGN[t.no]||'по итогам'),(DB[t.no]&&DB[t.no].our_price)?esc(Number(DB[t.no].our_price).toLocaleString('ru-RU')+' ₽'):'—'];return '<tr>'+cells.map((c,i)=>'<td data-l="'+L[i]+'"'+(i===0||i===4?' class="n"':'')+'>'+c+'</td>').join('')+'</tr>'}).join('')};
+renderReg();
 const ov=document.getElementById('ov'),dos=document.getElementById('dos');
 const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const tile=(h,icn,col,v,d)=>'<div class="tl" style="--tc:'+col+'"><div class="h">'+ic(icn)+h+'</div><div class="v">'+esc(v)+'</div><div class="d">'+esc(d)+'</div></div>';
@@ -325,8 +334,11 @@ dos.innerHTML='<div class="dh"><button class="x" id="xb" aria-label="Закры�
 '<div class="blk amb"><h3>'+ic('flag')+'Важно</h3><ul>'+t.notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'+
 '<div class="blk"><h3 style="color:var(--c5)">'+ic('box')+'Продукция</h3>'+P+'</div>'+
 '<div class="blk"><h3>'+ic('shield')+'Этап</h3><div class="prog">'+prog()+'<span>сейчас: '+ST[STAGE][0].toLowerCase()+'</span></div></div>'+
-'<div class="blk"><h3>'+ic('note')+'Заметки</h3><textarea id="nt" placeholder="Ваши заметки по закупке"></textarea><p class="note">Заметки сохраняются только в этом браузере. Важное лучше написать мне в чат, тогда оно попадёт в систему.</p></div></div>';
-const ta=document.getElementById('nt');ta.value=store.get('note-'+no);ta.addEventListener('input',()=>store.set('note-'+no,ta.value));
+'<div class="blk"><h3>'+ic('note')+'Статус, сроки и заметки</h3><div class="ed"><label>Статус<select id="e_st">'+Object.entries(SS).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'</select></label><label>Итоги ожидаем<input type="date" id="e_dr"></label><label>Подписание договора<input type="date" id="e_dc"></label><label>Наша цена, ₽<input type="number" id="e_pr" min="0" step="0.01"></label></div><textarea id="nt" placeholder="Ваши заметки по закупке"></textarea><div><button class="svb" id="e_sv">Сохранить</button><span class="svm" id="e_msg"></span></div><p class="note" id="e_hint"></p></div></div>';
+const d=DB[no]||{};const q=id=>document.getElementById(id);q('e_st').value=d.status||'work';q('e_dr').value=d.due_result||'';q('e_dc').value=d.due_contract||'';q('e_pr').value=d.our_price||'';q('nt').value=d.note||store.get('note-'+no);
+const can=!!(sb&&USER);['e_st','e_dr','e_dc','e_pr','nt','e_sv'].forEach(id=>q(id).disabled=!can);
+q('e_hint').textContent=can?'Изменения сохраняются в базе и сразу видны на всех устройствах.':(sb?'Чтобы менять статус и заметки, нажмите «Войти» вверху страницы.':'База недоступна, изменения не сохранятся.');
+q('e_sv').addEventListener('click',async()=>{const row={no,status:q('e_st').value,due_result:q('e_dr').value||null,due_contract:q('e_dc').value||null,our_price:q('e_pr').value?Number(q('e_pr').value):null,note:q('nt').value||null,updated_at:new Date().toISOString()};q('e_msg').textContent='Сохраняю…';const {error}=await sb.from('tender_state').upsert(row);if(error){q('e_msg').style.color='var(--bad)';q('e_msg').textContent='Не сохранилось: '+error.message}else{DB[no]=row;renderReg();q('e_msg').style.color='var(--ok)';q('e_msg').textContent='Сохранено'}});
 document.getElementById('xb').addEventListener('click',close);
 ov.classList.add('open');document.body.style.overflow='hidden';ov.scrollTop=0;document.getElementById('xb').focus()};
 const close=()=>{ov.classList.remove('open');document.body.style.overflow='';if(location.hash.startsWith('#t'))history.replaceState(null,'',' ');if(last)last.focus()};
@@ -334,7 +346,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-no]');if(b
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('open'))close()});
 const route=()=>{const h=location.hash.slice(1);if(/^t\d{7}$/.test(h))open(h.slice(1));else if(ov.classList.contains('open')){ov.classList.remove('open');document.body.style.overflow=''}};
-window.addEventListener('hashchange',route);route();
+window.addEventListener('hashchange',route);
+const ab=document.getElementById('authb'),ap=document.getElementById('authp');
+const paintAuth=()=>{if(USER){ab.textContent='Выйти';ab.classList.add('on');ab.title=USER.email}else{ab.textContent='Войти';ab.classList.remove('on')}};
+ab.addEventListener('click',async()=>{if(!sb)return;if(USER){await sb.auth.signOut();USER=null;paintAuth();return}
+ap.innerHTML='<b>Вход для редактирования</b><input type="email" id="a_em" placeholder="ваша почта" autocomplete="email"><button id="a_go">Прислать ссылку для входа</button><p id="a_msg">Придёт письмо со ссылкой. Откройте её на этом устройстве.</p>';ap.classList.toggle('open');
+const em=document.getElementById('a_em');em.focus();document.getElementById('a_go').addEventListener('click',async()=>{const m=document.getElementById('a_msg');m.textContent='Отправляю…';const {error}=await sb.auth.signInWithOtp({email:em.value.trim(),options:{emailRedirectTo:location.origin+location.pathname}});m.textContent=error?'Ошибка: '+error.message:'Готово. Проверьте почту и откройте ссылку из письма.'})});
+const load=async()=>{if(!sb)return;const {data}=await sb.from('tender_state').select('*');if(data){DB={};data.forEach(r=>DB[r.no]=r);renderReg()}};
+if(sb){sb.auth.getSession().then(({data})=>{USER=data.session?data.session.user:null;paintAuth();route()});sb.auth.onAuthStateChange((e,ses)=>{USER=ses?ses.user:null;paintAuth();if(ap)ap.classList.remove('open')});load().then(route)}else route();
 }
 </script>
 </body></html>
