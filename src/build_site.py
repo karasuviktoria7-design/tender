@@ -23,10 +23,19 @@ if os.path.exists(Q):
         r=dict(t); r['flags']=[k[1:] for k in t['key'] if k.startswith('!')]; r['notes']=[k for k in t['key'] if not k.startswith('!')]; del r['key']
         r['pos']={'n':t['npos'],'p':[]}; rows.append(r)
 rows=[r for r in rows if _ok(r['dl'])]
+F223={'4699386','4705157','4707267'}  # 223-ФЗ из расчёта, которых нет в отборе
+for r in rows:
+    r['fz']='223' if ('223' in (r.get('type') or '') or r['no'] in F223) else 'com'
+    free=next((k for k in r['notes']+r['flags'] if 'есплатн' in k),None)
+    r['acc']=('free',free) if free else (('t223','Тариф «Партнеры 223‑ФЗ» 21 000 ₽/квартал или 24 000 ₽ за одну закупку (без НДС) + простая ЭП') if r['fz']=='223' else ('tcom','Коммерческий тариф: от 21 000 ₽/квартал (один закупщик) или 42 000 ₽ «Уверенный старт» (без НДС) + простая ЭП'))
+    r['winfee']=r.get('winfee')  # плата за победу, если закупка с ней
+FZ={r['no']:r['fz'] for r in rows}
+for n in F223: FZ[n]='223'
 M=sum(r['g']=='main' for r in rows); RS=len(rows)-M
-data=json.dumps({'R':rows,'X':sel['X']},ensure_ascii=False).replace('</','<\\/')
+data=json.dumps({'R':rows,'X':sel['X'],'FZ':FZ},ensure_ascii=False).replace('</','<\\/')
 html=open(D+'site_template.html').read().replace('/*DATA*/null',data).replace('{{M}}',str(M)).replace('{{RS}}',str(RS)).replace('{{X}}',str(len(sel['X']))).replace('{{N}}',str(len(rows)))
 P=D+'data/pricing.json'
+html=html.replace('/*FZ*/{}',json.dumps(FZ))
 if os.path.exists(P): html=html.replace('/*PRICING*/null',json.dumps(json.load(open(P)),ensure_ascii=False).replace('</','<\\/'))
 open(D+'../index.html','w').write(html)
 print('ok',len(rows))
