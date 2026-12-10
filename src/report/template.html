@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Отчёт дня по проекту</title>
+<meta name="claude:search" content="Ежедневный отчёт о проделанной работе в тендерном проекте. Показывает итог дня крупной цифрой, ленту шагов по времени с категориями (регистрации на площадках, интеграции, тендеры, документы) и архив прошлых дней. Похож на журнал изменений или дневник проекта.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: деловой, короткий, спокойный — сводка дня, а не презентация
+   IDEA: протокол дня тендерной комиссии — пронумерованные записи со временем и штампом «исполнено»
+   PICTURE: зелёная полоса с крупным числом шагов и полосой долей по категориям
+   COLOUR and TYPE: белый, чернила #0b0b10, сигнальный зелёный #00a862, туман #eafaf2; Space Grotesk 500 + Inter
+   LAYOUT: полоса во всю ширину, под ней лента шагов и колонка «итог / дальше», внизу архив */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef5f1);--mute:light-dark(#5b6168,#9fb2a8);--line:light-dark(#e3e7e5,#1d3328);--mist:light-dark(#eafaf2,#0d2017);--green:#00a862;--band:light-dark(#00a862,#0a5c38);--bandInk:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--band);color:var(--bandInk)}
+.hero .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;align-items:baseline;opacity:.92}
+.hero .top a{color:inherit;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 12px;font-size:14px}
+.hero .top a:hover{background:rgba(255,255,255,.14)}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:14px 0 0;text-wrap:balance;max-width:22ch}
+.figs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end;margin-top:clamp(24px,4vw,44px)}
+.big{font-size:clamp(88px,16vw,180px);line-height:.85;letter-spacing:-.03em}
+.big small{display:block;font:500 16px/1.3 Inter,sans-serif;letter-spacing:0;margin-top:12px;opacity:.9}
+.bar{display:flex;height:22px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.18)}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+h2{font-size:24px;margin:0 0 18px}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.step{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 18px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.t{font:500 17px/1.4 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.step h3{font-size:17px;margin:0;line-height:1.35}
+.step p{margin:3px 0 0;color:var(--mute);font-size:15px}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;margin-top:8px;color:#fff}
+.st{font-size:13px;white-space:nowrap;border:1.5px solid currentColor;border-radius:4px;padding:1px 7px;transform:rotate(-3deg);color:var(--green);font-weight:600}
+.st.wait{color:#c77700}.st.block{color:#d23c3c}
+.side{background:var(--mist);border-radius:8px;padding:24px}
+.side p{margin:0 0 18px}
+.side ol{margin:0;padding-left:20px}.side li{margin:6px 0}
+.side h3{font-size:17px;margin:0 0 8px}
+.empty{padding:28px 0;color:var(--mute)}
+.arch{border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:14px 0;display:flex;gap:16px;justify-content:space-between;list-style:none;min-height:44px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary b{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500}
+summary span{color:var(--mute);font-size:14px;white-space:nowrap}
+summary:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+details .steps{border-top:0;margin-bottom:12px}
+.foot{color:var(--mute);font-size:13px}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.figs{grid-template-columns:minmax(0,1fr)}.step{grid-template-columns:52px minmax(0,1fr)}.step .st{grid-column:2;justify-self:start}}
+@media(prefers-reduced-motion:no-preference){.bar span{animation:grow .9s ease-out both;transform-origin:left}@keyframes grow{from{transform:scaleX(0)}}}
+</style>
+</head>
+<body>
+<header class="hero band"><div class="wrap">
+  <div class="top"><span style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><a href="../">← На сайт ассистента</a><span id="proj">Тендерный ассистент</span></span><span id="date"></span></div>
+  <h1 id="headline">Отчёт дня</h1>
+  <div class="figs">
+    <div class="big num"><span id="count">0</span><small id="countLbl">шагов за день</small></div>
+    <div><div class="bar" id="bar"></div><div class="legend" id="legend"></div></div>
+  </div>
+</div></header>
+<main class="band"><div class="wrap grid">
+  <section><h2>Шаги дня</h2><ul class="steps" id="today"></ul></section>
+  <aside class="side" id="side"></aside>
+</div></main>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Архив</h2><div class="arch" id="arch"></div>
+  <p class="foot" id="foot"></p>
+</div></section>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const CAT={registration:['Регистрация','#1f6feb'],integration:['Интеграция','#8b4fd8'],tender:['Тендеры','#00a862'],docs:['Документы','#c77700'],research:['Анализ','#0e8fa3'],setup:['Настройка','#5b6168']};
+const ST={done:['исполнено',''],wait:['в работе','wait'],block:['стоп','block']};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})};
+const plural=n=>{const a=n%10,b=n%100;return a==1&&b!=11?'шаг':a>=2&&a<=4&&(b<12||b>14)?'шага':'шагов'};
+const cat=c=>CAT[c]||CAT.setup;
+const row=s=>{const c=cat(s.cat),t=ST[s.status]||ST.done;return `<li class="step"><span class="t">${esc(s.time)}</span><div><h3>${esc(s.title)}</h3>${s.detail?`<p>${esc(s.detail)}</p>`:''}<span class="tag" style="background:${c[1]}">${c[0]}</span></div><span class="st ${t[1]}">${t[0]}</span></li>`};
+const days=[...D.days].sort((a,b)=>b.date.localeCompare(a.date));
+const d=days[0];
+document.getElementById('proj').textContent=D.project||'';
+document.getElementById('date').textContent=fmt(d.date);
+document.getElementById('headline').textContent=d.headline||(d.steps.length?'Что сделано сегодня':'Сегодня без новых шагов');
+document.getElementById('count').textContent=d.steps.length;
+document.getElementById('countLbl').textContent=plural(d.steps.length)+' за день';
+const counts={};d.steps.forEach(s=>{const k=CAT[s.cat]?s.cat:'setup';counts[k]=(counts[k]||0)+1});
+const keys=Object.keys(counts);
+document.getElementById('bar').innerHTML=keys.map(k=>`<span style="width:${counts[k]/d.steps.length*100}%;background:${k==='tender'?'#fff':CAT[k][1]}"></span>`).join('');
+document.getElementById('legend').innerHTML=keys.length?keys.map(k=>`<span><i style="background:${k==='tender'?'#fff':CAT[k][1]}"></i>${CAT[k][0]} · ${counts[k]}</span>`).join(''):'<span>Шагов не было</span>';
+document.getElementById('today').innerHTML=d.steps.length?d.steps.map(row).join(''):'<li class="empty">За этот день в проекте не было активности.</li>';
+document.getElementById('side').innerHTML=`<h3>Итог</h3><p>${esc(d.summary)}</p>`+(d.next&&d.next.length?`<h3>Дальше</h3><ol>${d.next.map(n=>`<li>${esc(n)}</li>`).join('')}</ol>`:'');
+const rest=days.slice(1);
+document.getElementById('arch').innerHTML=rest.length?rest.map(x=>`<details><summary><b>${esc(fmt(x.date))}</b><span>${x.steps.length} ${plural(x.steps.length)}</span></summary>${x.summary?`<p class="foot">${esc(x.summary)}</p>`:''}<ul class="steps">${x.steps.map(row).join('')}</ul></details>`).join(''):'<p class="empty">Прошлые дни появятся здесь.</p>';
+const total=D.days.reduce((a,x)=>a+x.steps.length,0);
+document.getElementById('foot').textContent=`Всего с начала проекта: ${total} ${plural(total)} за ${D.days.length} дн. Время указано по Стамбулу.`;
+}
+</script>
+</body>
+</html>

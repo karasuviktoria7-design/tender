@@ -35,6 +35,7 @@ h2{font-size:clamp(24px,2.6vw,32px);font-weight:800;letter-spacing:-.01em}
 .ed{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:12px}.ed label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--mut)}.ed select,.ed input,#nt{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}.ed select:disabled,.ed input:disabled,#nt:disabled{background:var(--bg);color:var(--mut)}.svb{font:inherit;font-weight:700;background:var(--c6);color:#fff;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;margin-top:10px}.svb:disabled{opacity:.5;cursor:default}.svm{margin-left:12px;font-size:14px;font-weight:600}
 .tk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px}@media(max-width:760px){.tk{grid-template-columns:minmax(0,1fr)}}.tkf{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;border-top:6px solid var(--c7)}.tkf input,.tkf textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.tkf textarea{min-height:110px}.tkl{display:flex;flex-direction:column;gap:10px}.tki{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;border-left:5px solid var(--sc)}.tki .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut);font-weight:600}.tki .t{margin:6px 0 0;font-weight:600;white-space:pre-wrap}.tki .a{margin:8px 0 0;background:var(--bg);border-radius:10px;padding:10px 12px;white-space:pre-wrap;font-size:14px}.tki button{font:inherit;font-size:12px;background:none;border:1px solid var(--line);border-radius:999px;padding:2px 10px;cursor:pointer;margin-left:auto}
 .datechip{font-size:13px;font-weight:600;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.reportchip{color:#fff;text-decoration:none}.reportchip:hover{background:rgba(255,255,255,.2)}
 .intro{background:var(--navy);color:#fff;padding:clamp(24px,4vw,44px) 0 clamp(28px,4vw,44px)}
 .introg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
 .intro h1{font-size:clamp(30px,4.2vw,48px);font-weight:800;letter-spacing:-.02em}
@@ -199,7 +200,7 @@ textarea:focus{outline:2px solid var(--c1)}
 <header class="top"><div class="wrap topin">
 <a class="brand" href="#top"><span class="logo"><svg class="i"><use href="#i-shield"/></svg></span><span><b>Тендерный ассистент</b><small>B2B-Center · отбор и подготовка заявок</small></span></a>
 <nav class="nav"><a href="#stages">Этапы</a><a href="#list">Закупки</a><a href="#calc">Расчёт</a><a href="#tasks">Задания</a><a href="#reg">Реестр</a><a href="#cal-s">Календарь</a><a href="#rules">Как отбираем</a><a href="#out">Не берём</a></nav>
-<span class="rgt"><span class="datechip" id="today">8 декабря 2026</span><button class="authb" id="authb">Войти</button></span><div class="authp" id="authp"></div>
+<span class="rgt"><a class="datechip reportchip" href="./report/">Отчёт дня</a><span class="datechip" id="today">8 декабря 2026</span><button class="authb" id="authb">Войти</button></span><div class="authp" id="authp"></div>
 </div></header>
 
 <div class="intro" id="top"><div class="wrap introg">
@@ -297,6 +298,7 @@ textarea:focus{outline:2px solid var(--c1)}
 <b>Как найти эту страницу и управлять системой</b>
 <ol>
 <li>Сохраните ссылку на эту страницу в закладки. Она открывается без входа.</li>
+<li>Ежедневный отчёт по шагам проекта: <a href="./report/">Отчёт дня</a>.</li>
 <li>На claude.ai страница лежит в разделе Artifacts под названием «B2B Center AI Assistant».</li>
 <li>Копия на Mac: Тендеры → Площадки → B2B-Center → Проверка заказчиков.</li>
 <li>Управление — через проект «Tender assistent» в Claude: напишите, что изменить, и страница обновится.</li>

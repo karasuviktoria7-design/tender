@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Отчёт дня по проекту</title>
+<meta name="claude:search" content="Ежедневный отчёт о проделанной работе в тендерном проекте. Показывает итог дня крупной цифрой, ленту шагов по времени с категориями (регистрации на площадках, интеграции, тендеры, документы) и архив прошлых дней. Похож на журнал изменений или дневник проекта.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: деловой, короткий, спокойный — сводка дня, а не презентация
+   IDEA: протокол дня тендерной комиссии — пронумерованные записи со временем и штампом «исполнено»
+   PICTURE: зелёная полоса с крупным числом шагов и полосой долей по категориям
+   COLOUR and TYPE: белый, чернила #0b0b10, сигнальный зелёный #00a862, туман #eafaf2; Space Grotesk 500 + Inter
+   LAYOUT: полоса во всю ширину, под ней лента шагов и колонка «итог / дальше», внизу архив */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef5f1);--mute:light-dark(#5b6168,#9fb2a8);--line:light-dark(#e3e7e5,#1d3328);--mist:light-dark(#eafaf2,#0d2017);--green:#00a862;--band:light-dark(#00a862,#0a5c38);--bandInk:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--band);color:var(--bandInk)}
+.hero .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;align-items:baseline;opacity:.92}
+.hero .top a{color:inherit;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 12px;font-size:14px}
+.hero .top a:hover{background:rgba(255,255,255,.14)}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:14px 0 0;text-wrap:balance;max-width:22ch}
+.figs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end;margin-top:clamp(24px,4vw,44px)}
+.big{font-size:clamp(88px,16vw,180px);line-height:.85;letter-spacing:-.03em}
+.big small{display:block;font:500 16px/1.3 Inter,sans-serif;letter-spacing:0;margin-top:12px;opacity:.9}
+.bar{display:flex;height:22px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.18)}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+h2{font-size:24px;margin:0 0 18px}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.step{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 18px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.t{font:500 17px/1.4 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.step h3{font-size:17px;margin:0;line-height:1.35}
+.step p{margin:3px 0 0;color:var(--mute);font-size:15px}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;margin-top:8px;color:#fff}
+.st{font-size:13px;white-space:nowrap;border:1.5px solid currentColor;border-radius:4px;padding:1px 7px;transform:rotate(-3deg);color:var(--green);font-weight:600}
+.st.wait{color:#c77700}.st.block{color:#d23c3c}
+.side{background:var(--mist);border-radius:8px;padding:24px}
+.side p{margin:0 0 18px}
+.side ol{margin:0;padding-left:20px}.side li{margin:6px 0}
+.side h3{font-size:17px;margin:0 0 8px}
+.empty{padding:28px 0;color:var(--mute)}
+.arch{border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:14px 0;display:flex;gap:16px;justify-content:space-between;list-style:none;min-height:44px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary b{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500}
+summary span{color:var(--mute);font-size:14px;white-space:nowrap}
+summary:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+details .steps{border-top:0;margin-bottom:12px}
+.foot{color:var(--mute);font-size:13px}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.figs{grid-template-columns:minmax(0,1fr)}.step{grid-template-columns:52px minmax(0,1fr)}.step .st{grid-column:2;justify-self:start}}
+@media(prefers-reduced-motion:no-preference){.bar span{animation:grow .9s ease-out both;transform-origin:left}@keyframes grow{from{transform:scaleX(0)}}}
+</style>
+</head>
+<body>
+<header class="hero band"><div class="wrap">
+  <div class="top"><span style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><a href="../">← На сайт ассистента</a><span id="proj">Тендерный ассистент</span></span><span id="date"></span></div>
+  <h1 id="headline">Отчёт дня</h1>
+  <div class="figs">
+    <div class="big num"><span id="count">0</span><small id="countLbl">шагов за день</small></div>
+    <div><div class="bar" id="bar"></div><div class="legend" id="legend"></div></div>
+  </div>
+</div></header>
+<main class="band"><div class="wrap grid">
+  <section><h2>Шаги дня</h2><ul class="steps" id="today"></ul></section>
+  <aside class="side" id="side"></aside>
+</div></main>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Архив</h2><div class="arch" id="arch"></div>
+  <p class="foot" id="foot"></p>
+</div></section>
+<script id="data" type="application/json">{"project": "Тендерный ассистент", "days": [{"date": "2026-12-08", "headline": "B2B-Center: от тарифов до отобранных закупок", "summary": "Выбрана первая площадка B2B-Center, изучены тарифы, найдены и проверены закупки: на странице ассистента 19 основных и 34 в резерве. Настроены папка «Тендеры», прайсы, голосовой ввод и LibreOffice.", "next": ["Купить «Уверенный старт» и добавить КЭП в кабинет компании", "Проверить оставшиеся 108 закупок и заказчиков у 40 новых", "Посчитать цену по ближайшим срокам: УК ЮГК 11.12 в 06:14"], "steps": [{"time": "15:07", "cat": "setup", "title": "Создан проект «Тендерный ассистент»", "detail": "Рабочее пространство для оптимизации работы тендерного специалиста.", "status": "done"}, {"time": "15:09", "cat": "docs", "title": "Настроен ежедневный отчёт в 20:00", "detail": "Страница отчёта и автозапуск каждый вечер.", "status": "done"}, {"time": "15:13", "cat": "research", "title": "Изучены тарифы B2B-Center", "detail": "Таблица тарифов участника: месяц 30 000 ₽, квартал от 42 000 ₽ без НДС, комиссии с победителя нет.", "status": "done"}, {"time": "15:21", "cat": "research", "title": "Рейтинг квартальных тарифов", "detail": "Лучший вариант «Уверенный старт» 42 000 ₽; связка с «Партнеры 223-ФЗ» 63 000 ₽ за квартал.", "status": "done"}, {"time": "15:25", "cat": "setup", "title": "Папка «Тендеры» на рабочем столе", "detail": "Создана структура: Площадки, Отчёты, папки закупок. Все файлы проекта теперь сохраняются туда.", "status": "done"}, {"time": "15:26", "cat": "setup", "title": "Прайсы подключены к расчётам", "detail": "Цены для расчётов берутся из папки «Прайсы».", "status": "done"}, {"time": "15:31", "cat": "docs", "title": "Черновик вывода начальнику по тарифам", "detail": "«Уверенный старт» для коммерции, «Партнеры 223-ФЗ» при большом потоке 223-ФЗ.", "status": "done"}, {"time": "15:36", "cat": "research", "title": "Месячный тариф добавлен в таблицу", "detail": "«30 дней» за 30 000 ₽: вдвое дороже квартала в пересчёте на месяц.", "status": "done"}, {"time": "15:40", "cat": "registration", "title": "Вход на B2B-Center через кабинет компании", "detail": "Авторизация во встроенном браузере Claude на Mac, сессия сохранена.", "status": "done"}, {"time": "16:10", "cat": "tender", "title": "Поиск закупок по прайсам на B2B-Center", "detail": "Около 280 подходящих закупок, по 223-ФЗ только 6. В шорт-лист 16, на каждую папка на рабочем столе.", "status": "done"}, {"time": "16:31", "cat": "integration", "title": "Подключён голосовой ввод Wispr Flow", "detail": "Подобрана программа для Mac и даны настройки для русского языка.", "status": "done"}, {"time": "16:54", "cat": "integration", "title": "Установлен LibreOffice для таблиц", "detail": "Excel-файлы открываются в LibreOffice вместо ChatGPT.", "status": "done"}, {"time": "17:01", "cat": "setup", "title": "Обновлены прайсы поставщиков", "detail": "Новый архив из «Загрузок» заменил старые прайсы; правило закреплено на будущее.", "status": "done"}, {"time": "17:08", "cat": "research", "title": "Зафиксированы источники цен", "detail": "Прайсы, кабинет Лунда, Эльф-групп, Все инструменты, Инжпласт.", "status": "done"}, {"time": "17:13", "cat": "tender", "title": "Проверены 16 закупок и 14 заказчиков", "detail": "Светофор: 10 зелёных, 5 жёлтых, 1 красная (ГРК «Западная», 20 исков о неоплате). Сделан дашборд и чек-лист.", "status": "done"}, {"time": "18:33", "cat": "tender", "title": "Установлены правила проверки закупки и заказчика", "detail": "По каждой закупке смотрим: оплату, адрес и срок доставки, число заявок и будет ли договор. Правила применены ко всем 16 закупкам, прочитаны их договоры и ТЗ.", "status": "done"}, {"time": "19:08", "cat": "tender", "title": "Отобраны закупки: 7 основных и 7 в резерве", "detail": "Правило: без договора не берём. Сбор КП (БелГидроСтрой) исключён.", "status": "done"}, {"time": "19:15", "cat": "docs", "title": "Создана страница «B2B Center AI Assistant»", "detail": "Сайт с календарём сроков и досье по каждой закупке, открыт по ссылке.", "status": "done"}, {"time": "20:50", "cat": "tender", "title": "НМЦ добавлена на страницу", "detail": "Общая НМЦ для 13 отобранных: у БЭСК и Т Плюс указана, у 5 скрыта заказчиком, у остальных не указана. По позициям цен нет ни в одной.", "status": "done"}, {"time": "20:34", "cat": "tender", "title": "ГРК «Западная» перенесена в «Не берём»", "detail": "Новое правило: заказчиков, которые массово не платят, сразу отсеиваем.", "status": "done"}, {"time": "20:37", "cat": "docs", "title": "На страницу добавлен блок «Как работает ассистент»", "detail": "Дата отбора, 6 шагов работы и воронка: 1326 найдено → 797 по профилю → 281 по прайсам → 16 проверено → 13 отобрано.", "status": "done"}, {"time": "20:43", "cat": "docs", "title": "Страница пересобрана как единая система", "detail": "7 этапов с цветами и значками, досье по клику (продукция, сроки, поставка, красные флаги, заметки), реестр закупок, справочник «какие процедуры ведут к договору».", "status": "done"}, {"time": "20:55", "cat": "tender", "title": "Добавлена НМЦ по отобранным закупкам", "detail": "Сумма указана только у БЭСК (2,17 млн ₽ без НДС) и Т Плюс (718 тыс. ₽ с НДС), у остальных скрыта или не указана.", "status": "done"}, {"time": "20:55", "cat": "tender", "title": "Экспресс-проверка ещё 136 закупок", "detail": "+12 основных и +28 в резерве, 96 отброшено. Всего на странице 19 основных и 34 в резерве.", "status": "done"}, {"time": "20:55", "cat": "tender", "title": "Остальные 108 закупок и проверка заказчиков у 40 новых", "detail": "Ждёт, пока Mac снова будет в сети.", "status": "wait"}, {"time": "20:55", "cat": "registration", "title": "Купить тариф и добавить КЭП компании", "detail": "Нужно до 10–11 декабря, иначе не успеть подать заявки.", "status": "wait"}]}, {"date": "2026-12-09", "headline": "Свой сайт ассистента и первые расчёты цен", "summary": "Ассистент стал независимым сайтом с базой и входом по почте. Проверены все 797 закупок и их документация, проведена аналитика заказчика ПАО «Т Плюс», начат расчёт цен: первая закупка с маржой около 22%.", "next": ["Купить «Уверенный старт» и оформить подпись компании", "Досчитать 11 закупок по 223-ФЗ и решить, брать ли секцию 223-ФЗ", "Продолжить поиск на других площадках (нужен включённый Mac)"], "steps": [{"time": "09:37", "cat": "setup", "title": "Сделана резервная копия системы на Mac", "detail": "Папка «Тендеры/Резервная копия системы» с данными, правилами и инструкцией «Как восстановить».", "status": "done"}, {"time": "09:42", "cat": "setup", "title": "Отчёт дня открыт по ссылке", "detail": "Теперь его можно смотреть без входа в Claude.", "status": "done"}, {"time": "09:50", "cat": "research", "title": "Уточнены условия «Уверенного старта»", "detail": "Лимит 15 участий в год касается только продления тарифа, в оплаченный квартал подавать можно без ограничений.", "status": "done"}, {"time": "10:11", "cat": "integration", "title": "GitHub подключён к Claude", "detail": "Аккаунт karasuviktoria7-design, вход через Google.", "status": "done"}, {"time": "10:17", "cat": "integration", "title": "Запущен собственный сайт ассистента", "detail": "karasuviktoria7-design.github.io/tender: работает без Claude на Mac, Windows и телефоне.", "status": "done"}, {"time": "10:28", "cat": "registration", "title": "Зарегистрирован аккаунт Supabase", "detail": "Бесплатный проект «tender» для хранения статусов и заметок.", "status": "done"}, {"time": "10:34", "cat": "integration", "title": "Подключена база Supabase к сайту", "detail": "Вход по почте; статусы, сроки, наша цена и заметки меняются прямо на сайте.", "status": "done"}, {"time": "10:39", "cat": "integration", "title": "Сайт стал пультом управления", "detail": "Раздел «Задания ассистенту» и ежедневный запуск в 8:47 с догоняющей проверкой каждый час.", "status": "done"}, {"time": "10:48", "cat": "tender", "title": "Установлено правило по срокам подачи", "detail": "Берём закупки с подачей не раньше 15.12, позже смягчено до 13.12, пока нет тарифа и подписи.", "status": "done"}, {"time": "11:09", "cat": "tender", "title": "Проверены все 797 закупок по профилю", "detail": "На сайте 7 основных и 23 в резерве, 26 отсеяны (сбор цен, изготовление по чертежам, ненадёжные заказчики).", "status": "done"}, {"time": "14:10", "cat": "tender", "title": "Прочитана документация 30 отобранных закупок", "detail": "НМЦ по позициям, даты итогов, сроки поставки и скрытые риски записаны в карточки.", "status": "done"}, {"time": "14:31", "cat": "research", "title": "Проведена аналитика крупного заказчика B2B-Center ПАО «Т Плюс»", "detail": "Надёжный, платит за 7 рабочих дней; в 37 из 41 закупки побеждал малый бизнес, в основном дилеры. Его закупки идут по 223-ФЗ.", "status": "done"}, {"time": "14:37", "cat": "research", "title": "Разобраны требования к письмам от заводов", "detail": "У Самарского филиала Т Плюс нужно подтверждение от завода или цепочка через официального дилера.", "status": "done"}, {"time": "14:56", "cat": "tender", "title": "Начат этап «Расчёт цен» по 9 закупкам", "detail": "Полностью посчитаны баки Т Плюс: себестоимость 541 тыс. ₽ при НМЦ 717 тыс., маржа около 22%. Таблицы в папках закупок.", "status": "done"}, {"time": "15:48", "cat": "research", "title": "Установлены правила расчёта цен", "detail": "Аналоги ищем по всем прайсам, российские при приоритете; в каждой строке «точно по ТЗ / аналог», источник и артикул.", "status": "done"}, {"time": "15:48", "cat": "tender", "title": "Компенсаторы 4699386 признаны невыгодными", "detail": "Завод просит от 415 тыс. ₽ за штуку при НМЦ 397 тыс., конкуренты уже подали 96–98% НМЦ.", "status": "done"}, {"time": "17:06", "cat": "docs", "title": "Раздел «Расчёт цен» опубликован на сайте", "detail": "Видно точно по ТЗ или аналог, источник и артикул по каждой позиции.", "status": "done"}, {"time": "17:19", "cat": "tender", "title": "Проанализированы процедуры по 223-ФЗ", "detail": "Потенциально интересных 11, в основном у Т Плюс и одна у БЭСК на 2,17 млн ₽. Сейчас на этапе просчёта, затем сделаем вывод о целесообразности покупки секции 223-ФЗ.", "status": "wait"}, {"time": "17:24", "cat": "research", "title": "Проверены суды Т Плюс", "detail": "Серьёзной неоплаты нет: 5 исков от поставщиков за год при выручке 329 млрд ₽.", "status": "done"}, {"time": "17:31", "cat": "docs", "title": "На сайте метки «223-ФЗ / Коммерческая» и «бесплатно»", "detail": "Платы за победу сейчас нет ни в одной закупке.", "status": "done"}, {"time": "17:35", "cat": "tender", "title": "Фильтры Т Плюс 4701589 отправлены в «Не берём»", "detail": "Импортные элементы под заказ, не наша номенклатура.", "status": "done"}, {"time": "17:38", "cat": "research", "title": "Начат поиск коммерческих тендеров на других площадках", "detail": "Фабрикант, Сбербанк-АСТ, РТС-тендер и другие. Продолжится, когда Mac снова будет в сети.", "status": "wait"}, {"time": "17:38", "cat": "registration", "title": "Купить тариф и оформить подпись", "detail": "«Уверенный старт» и КЭП/ПЭП компании, без них заявки не подать.", "status": "wait"}]}, {"date": "2026-12-10", "headline": "Новые отборы по площадкам и перенос проекта в Antigravity", "summary": "Проведён утренний отбор на B2B-Center (+32 закупки в резерв) и на коммерческих площадках Тендер.Про, ТЭК-Торг и Фабрикант. После исчерпания лимитов в Claude проект перенесён в Antigravity, а отчёт дня подключён прямо к сайту на GitHub Pages.", "next": ["Дочитать документацию по 32 новым закупкам из pending_docs.json", "В 18:00 выгрузить итоговый отчёт за 10 декабря", "Оформить тариф и КЭП компании для подачи заявок"], "steps": [{"time": "09:37", "cat": "tender", "title": "Утренний отбор на B2B-Center", "detail": "Добавлены 32 новые закупки в резерв и 16 в «Не берём», введена категория КИП.", "status": "done"}, {"time": "10:00", "cat": "research", "title": "Поиск закупок на Тендер.Про, ТЭК-Торг и Фабрикант", "detail": "Подготовлены отборы и сравнительная таблица коммерческих площадок в папке «Площадки».", "status": "done"}, {"time": "10:44", "cat": "tender", "title": "Доставка из Москвы добавлена в расчёты", "detail": "Отдельный лист расчёта логистики (ТК КИТ и фура для труб) включён в общую схему цен.", "status": "done"}, {"time": "10:58", "cat": "tender", "title": "Закупка 4713508 (БЭСК) перенесена в «Не берём»", "detail": "Причина: рамочный договор через интернет-магазин.", "status": "done"}, {"time": "11:06", "cat": "tender", "title": "Сформирован список 32 новых закупок на чтение документации", "detail": "Карточки сняты с сайта и сохранены в pending_docs.json для разбора документации.", "status": "wait"}, {"time": "11:51", "cat": "setup", "title": "Настроен переход работы в Antigravity", "detail": "Сохранено глобальное правило общения на русском языке и подключены материалы из папки Desktop/Тендеры.", "status": "done"}, {"time": "12:20", "cat": "integration", "title": "Репозиторий сайта подключён в Antigravity", "detail": "Склонирован karasuviktoria7-design/tender, проверена авторизация GitHub CLI для публикации обновлений.", "status": "done"}, {"time": "12:25", "cat": "docs", "title": "Отчёт дня подключён к сайту по постоянной ссылке", "detail": "Страница отчёта размещена в /tender/report/, ссылка «Отчёт дня» добавлена в шапку сайта, поставлен таймер выгрузки на 18:00.", "status": "done"}]}]}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const CAT={registration:['Регистрация','#1f6feb'],integration:['Интеграция','#8b4fd8'],tender:['Тендеры','#00a862'],docs:['Документы','#c77700'],research:['Анализ','#0e8fa3'],setup:['Настройка','#5b6168']};
+const ST={done:['исполнено',''],wait:['в работе','wait'],block:['стоп','block']};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})};
+const plural=n=>{const a=n%10,b=n%100;return a==1&&b!=11?'шаг':a>=2&&a<=4&&(b<12||b>14)?'шага':'шагов'};
+const cat=c=>CAT[c]||CAT.setup;
+const row=s=>{const c=cat(s.cat),t=ST[s.status]||ST.done;return `<li class="step"><span class="t">${esc(s.time)}</span><div><h3>${esc(s.title)}</h3>${s.detail?`<p>${esc(s.detail)}</p>`:''}<span class="tag" style="background:${c[1]}">${c[0]}</span></div><span class="st ${t[1]}">${t[0]}</span></li>`};
+const days=[...D.days].sort((a,b)=>b.date.localeCompare(a.date));
+const d=days[0];
+document.getElementById('proj').textContent=D.project||'';
+document.getElementById('date').textContent=fmt(d.date);
+document.getElementById('headline').textContent=d.headline||(d.steps.length?'Что сделано сегодня':'Сегодня без новых шагов');
+document.getElementById('count').textContent=d.steps.length;
+document.getElementById('countLbl').textContent=plural(d.steps.length)+' за день';
+const counts={};d.steps.forEach(s=>{const k=CAT[s.cat]?s.cat:'setup';counts[k]=(counts[k]||0)+1});
+const keys=Object.keys(counts);
+document.getElementById('bar').innerHTML=keys.map(k=>`<span style="width:${counts[k]/d.steps.length*100}%;background:${k==='tender'?'#fff':CAT[k][1]}"></span>`).join('');
+document.getElementById('legend').innerHTML=keys.length?keys.map(k=>`<span><i style="background:${k==='tender'?'#fff':CAT[k][1]}"></i>${CAT[k][0]} · ${counts[k]}</span>`).join(''):'<span>Шагов не было</span>';
+document.getElementById('today').innerHTML=d.steps.length?d.steps.map(row).join(''):'<li class="empty">За этот день в проекте не было активности.</li>';
+document.getElementById('side').innerHTML=`<h3>Итог</h3><p>${esc(d.summary)}</p>`+(d.next&&d.next.length?`<h3>Дальше</h3><ol>${d.next.map(n=>`<li>${esc(n)}</li>`).join('')}</ol>`:'');
+const rest=days.slice(1);
+document.getElementById('arch').innerHTML=rest.length?rest.map(x=>`<details><summary><b>${esc(fmt(x.date))}</b><span>${x.steps.length} ${plural(x.steps.length)}</span></summary>${x.summary?`<p class="foot">${esc(x.summary)}</p>`:''}<ul class="steps">${x.steps.map(row).join('')}</ul></details>`).join(''):'<p class="empty">Прошлые дни появятся здесь.</p>';
+const total=D.days.reduce((a,x)=>a+x.steps.length,0);
+document.getElementById('foot').textContent=`Всего с начала проекта: ${total} ${plural(total)} за ${D.days.length} дн. Время указано по Стамбулу.`;
+}
+</script>
+</body>
+</html>
