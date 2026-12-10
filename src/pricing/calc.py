@@ -15,7 +15,7 @@ for t in T:
     nsite=sum(1 for p in t['pos'] if p[5]=='site'); nok=sum(1 for p in t['pos'] if p[5]=='ok')
     full = nreq==0
     nmc=t['nmc']
-    r=dict(no=t['no'],title=t['title'],dl=t['dl'],nmc=nmc,bids=t['bids'],sub=t['sub'],deliv=t['deliv'],flags=t['flags'],
+    r=dict(no=t['no'],title=t['title'],dl=t['dl'],nmc=nmc,bids=t['bids'],sub=t['sub'],deliv=t['deliv'],flags=t['flags'],dcost=t['delivery_cost'],drows=[dict(w=x[0],kg=x[1],m3=x[2],how=x[3],c=x[4],src=x[5]) for x in t.get('deliv_rows',[])],
            cost=round(cost),nok=nok,nsite=nsite,nest=nest,nreq=nreq,npos=len(t['pos']),full=full,
            pos=[dict(n=p[0],q=p[1],u=p[2],nmc=round(p[3]*VAT,2) if p[3] else None,c=p[4] or None,s=p[5],src=p[6],m=p[7] if len(p)>7 else '',so=p[8] if len(p)>8 else '',a=p[9] if len(p)>9 else '') for p in t['pos']])
     if full and nmc:
@@ -44,7 +44,7 @@ for t in T:
         for col in 'EFGIJ': ws[f'{col}{rr}'].number_format='# ##0.00'
     last=h+len(t['pos'])
     ws.append([]); a=last+2
-    ws[f'B{a}']='Доставка (оценка)'; ws[f'G{a}']=t['delivery_cost']
+    ws[f'B{a}']='Доставка из Москвы (лист «Доставка»)' if t.get('deliv_rows') else 'Доставка (оценка)'; ws[f'G{a}']=t['delivery_cost']
     ws[f'B{a+1}']='Итого закупка + доставка'; ws[f'G{a+1}']=f'=SUM(G{h+1}:G{last})+G{a}'; ws[f'B{a+1}'].font=b
     ws[f'B{a+2}']='Итого продажа'; ws[f'J{a+2}']=f'=SUM(J{h+1}:J{last})'; ws[f'B{a+2}'].font=b
     if nmc:
@@ -57,6 +57,16 @@ for t in T:
     for col,w in zip('ABCDEFGHIJKLMNO',[5,60,8,7,14,14,14,9,14,15,18,50,16,24,36]): ws.column_dimensions[col].width=w
     for row in ws.iter_rows(min_row=h,max_row=last):
         for c in row[:15]: c.border=Border(top=thin,bottom=thin,left=thin,right=thin); c.alignment=Alignment(wrap_text=True,vertical='top')
+    if t.get('deliv_rows'):
+        wd=wb.create_sheet('Доставка'); wd.append(['Доставка — отдельно, склад поставщика: Москва. Цены ТК на 10.12.2026, с НДС, проверить перед подачей']); wd['A1'].font=b
+        wd.append(['Что везём','Вес, кг','Объём, м³','Перевозчик / способ','Стоимость, ₽','Откуда цифры'])
+        for c in wd[2]: c.font=b; c.fill=PatternFill('solid',fgColor='E5E7EB')
+        for x in t['deliv_rows']: wd.append(list(x))
+        wd.append(['Итого доставка',None,None,None,f'=SUM(E3:E{2+len(t["deliv_rows"])})']); wd.cell(wd.max_row,1).font=b
+        for col,w in zip('ABCDEF',[55,10,10,30,14,90]): wd.column_dimensions[col].width=w
+        for row in wd.iter_rows(min_row=3): 
+            for c in row: c.alignment=Alignment(wrap_text=True,vertical='top')
+            row[4].number_format='# ##0'
     ws2=wb.create_sheet('Важно'); 
     for f in t['flags']: ws2.append([f])
     ws2.column_dimensions['A'].width=120
