@@ -4,7 +4,7 @@ D=os.path.dirname(os.path.abspath(__file__))+'/'
 sel=json.load(open(D+'data/tenders_sel.json')); pos=json.load(open(D+'data/positions.json'))
 cat={'4706986':'arm','4712607':'arm','4702292':'arm','4698994':'arm','4712919':'san','4713508':'san','4712917':'san','4699649':'san','4711645':'san','4708028':'heat','4709231':'heat','4712179':'pipe','4617721':'auto'}
 rows=[]
-CUTOFF=(12,13)  # подача не раньше 13.12 (её решение 9.12: сократили с 15.12)
+CUTOFF=(12,15)  # подача не раньше 15.12 (её решение 12.12: 13–14.12 не успеваем)
 def _ok(dl):
     d,m=dl.split()[0].split('.'); return (int(m),int(d))>=CUTOFF
 for g,arr in (('main',sel['T']),('res',sel['T2'])):
