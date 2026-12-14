@@ -24,6 +24,8 @@ for t in T:
         if v=='go' and nest>nok+nsite: v='goest'
         r.update(minp=round(mn),gap=round((nmc-cost)/nmc*100,1),verdict=v)
         if cost<nmc: r.update(rec=round(rec),margin=round(rec-cost),mpct=round((rec-cost)/rec*100,1))
+    elif full and t.get('target'):
+        rec=cost/(1-t['target']); r.update(verdict='go',rec=round(rec),margin=round(rec-cost),mpct=round(t['target']*100,1))
     else:
         r.update(verdict='wait' if nmc or nok else 'req')
     summ.append(r)

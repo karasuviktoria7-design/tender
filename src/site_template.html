@@ -199,7 +199,7 @@ textarea:focus{outline:2px solid var(--c1)}
 
 <header class="top"><div class="wrap topin">
 <a class="brand" href="#top"><span class="logo"><svg class="i"><use href="#i-shield"/></svg></span><span><b>Тендерный ассистент</b><small>B2B-Center · отбор и подготовка заявок</small></span></a>
-<nav class="nav"><a href="#stages">Этапы</a><a href="#list">Закупки</a><a href="#calc">Расчёт</a><a href="#tasks">Задания</a><a href="#reg">Реестр</a><a href="#cal-s">Календарь</a><a href="#rules">Как отбираем</a><a href="#out">Не берём</a></nav>
+<nav class="nav"><a href="#stages">Этапы</a><a href="#list">Закупки</a><a href="#tasks">Задания</a><a href="#reg">Реестр</a><a href="#cal-s">Календарь</a><a href="#rules">Как отбираем</a><a href="#out">Не берём</a></nav>
 <span class="rgt"><a class="datechip reportchip" href="./report/">Отчёт дня</a><span class="datechip" id="today">8 декабря 2026</span><button class="authb" id="authb">Войти</button></span><div class="authp" id="authp"></div>
 </div></header>
 
@@ -229,12 +229,7 @@ textarea:focus{outline:2px solid var(--c1)}
 <div class="grid" id="grid"></div>
 </div></section>
 
-<section id="calc" style="padding-top:0"><div class="wrap">
-<h2>Расчёт цен</h2>
-<p class="sub">Этап 3. Закупочные цены из прайсов (СТК, трубозапор и др.), кабинета Лунды и сайтов поставщиков. Все суммы с НДС. Порядок поиска цены: прайсы поставщиков (при разрешённых аналогах — самый дешёвый подходящий по ТЗ, российский, если закупка даёт им приоритет) → сайты партнёров (Лунда, ВсеИнструменты, Эльф-групп, Инжпласт) → интернет → «нужно запрашивать». Цвет строки показывает, где нашлась цена. Расчёт от 9 декабря.</p>
-<div class="calcsum" id="calcsum"></div>
-<div class="pc" id="pcg"></div>
-</div></section>
+
 
 <section id="tasks" style="padding-top:0"><div class="wrap">
 <h2>Задания ассистенту</h2>
@@ -312,7 +307,6 @@ textarea:focus{outline:2px solid var(--c1)}
 const V={go:['Можно подавать','var(--ok)','var(--okbg)'],goest:['Выгодно по оценке','var(--ok)','var(--okbg)'],thin:['Мало запаса','var(--warn)','var(--warnbg)'],no:['Дороже НМЦ','var(--bad)','var(--badbg)'],wait:['Ждём цены поставщиков','var(--warn)','var(--warnbg)'],req:['Нужны запросы','var(--bad)','var(--badbg)']};
 const C={ok:'var(--ok)',site:'var(--c1)',web:'var(--warn)',est:'var(--warn)',req:'var(--bad)'},SN={ok:'прайс',site:'сайт партнёра',web:'интернет',est:'оценка',req:'запросить'};
 const go=P.filter(t=>t.verdict==='go'||t.verdict==='goest').length,pos=P.reduce((a,t)=>a+t.npos,0),okp=P.reduce((a,t)=>a+t.nok+(t.nsite||0),0),rq=P.reduce((a,t)=>a+t.nreq,0);
-document.getElementById('calcsum').innerHTML=`<div><b>${P.length}</b><span>закупок в расчёте (подача с 13.12)</span></div><div><b style="color:var(--ok)">${go}</b><span>выгодны по расчёту</span></div><div><b>${okp} из ${pos}</b><span>строк с ценой из прайса или у партнёров</span></div><div><b style="color:var(--bad)">${rq}</b><span>строк — запросить у поставщика</span></div>`;
 const calcOne=t=>{const v=V[t.verdict];const n=t.npos;
 const nums=t.verdict==='no'?`<div class="pcn"><div><b>${f(t.cost)}</b><span>закупка + доставка</span></div><div><b>${f(t.nmc)}</b><span>НМЦ</span></div><div><b style="color:var(--bad)">${t.gap}%</b><span>дороже НМЦ</span></div></div>`:t.rec?`<div class="pcn"><div><b>${f(t.cost)}</b><span>закупка + доставка</span></div><div><b>${f(t.rec)}</b><span>цена подачи</span></div><div><b style="color:var(--ok)">${t.mpct}%</b><span>маржа, ${f(t.margin)}</span></div></div>`:`<div class="pcn"><div><b>${f(t.nmc)}</b><span>НМЦ</span></div><div><b>${t.cost?f(t.cost):'—'}</b><span>посчитано пока</span></div><div><b>${t.nreq}</b><span>строк без цены</span></div></div>`;
 const rows=t.pos.map(p=>`<tr><td><span class="dot" style="background:${C[p.s]}"></span>${p.n}${p.m&&p.m!=='—'?` <span class="pill" style="background:${p.m==='Аналог'?'var(--warnbg)':'var(--okbg)'};padding:1px 8px">${p.m}</span>`:''}${p.so&&p.so!=='не найдено'?`<br><b style="font-size:12px">${p.so}${p.a?' · '+p.a:''}</b>`:''}<br><small style="color:var(--mut)">${p.src}</small></td><td class="r">${p.q} ${p.u}</td><td class="r">${p.c?f(p.c):SN[p.s]}</td><td class="r">${p.nmc?f(p.nmc):''}</td></tr>`).join('');
@@ -321,7 +315,7 @@ return `<article class="pcc" style="--vc:${v[1]};--vb:${v[2]}"><div class="hd"><
 <div class="cov"><i style="width:${t.nok/n*100}%;background:var(--ok)"></i><i style="width:${(t.nsite||0)/n*100}%;background:var(--c1)"></i><i style="width:${t.nest/n*100}%;background:var(--warn)"></i><i style="width:${t.nreq/n*100}%;background:var(--bad)"></i></div>
 <div class="covl"><span><i style="background:var(--ok)"></i>прайс ${t.nok}</span><span><i style="background:var(--c1)"></i>сайт партнёра ${t.nsite||0}</span><span><i style="background:var(--warn)"></i>интернет ${t.nest}</span><span><i style="background:var(--bad)"></i>нужно запрашивать ${t.nreq}</span>${t.nmc&&t.rec?`<span>НМЦ ${f(t.nmc)}</span>`:''}</div>
 <ul class="fl">${t.flags.map(x=>`<li>${x}</li>`).join('')}</ul>
-<details><summary>Позиции и источники цен</summary><table><tr><td><b>Позиция</b></td><td class="r"><b>Кол-во</b></td><td class="r"><b>Закупка/ед.</b></td><td class="r"><b>НМЦ/ед.</b></td></tr>${rows}</table></details></article>`};window.CALC={one:no=>{const t=P.find(x=>String(x.no)===String(no));return t?'<div class="blk"><h3>'+'Расчёт цены'+'</h3>'+calcOne(t)+'</div>':''}};document.getElementById('pcg').innerHTML=P.map(calcOne).join('')})();
+<details><summary>Позиции и источники цен</summary><table><tr><td><b>Позиция</b></td><td class="r"><b>Кол-во</b></td><td class="r"><b>Закупка/ед.</b></td><td class="r"><b>НМЦ/ед.</b></td></tr>${rows}</table></details></article>`};window.CALC={one:no=>{const t=P.find(x=>String(x.no)===String(no));return '<div class="blk"><h3>'+'Расчёт цены</h3>'+(t?calcOne(t):'<p class="note">Расчёт по этой закупке ещё не проведён. Цены считаю после того, как найдены позиции в прайсах и получены ответы поставщиков, и они сразу появятся здесь, в этой карточке.</p>')+'</div>'}};})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
