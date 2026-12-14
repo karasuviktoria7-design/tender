@@ -36,7 +36,11 @@ data=json.dumps({'R':rows,'X':sel['X'],'FZ':FZ},ensure_ascii=False).replace('</'
 html=open(D+'site_template.html').read().replace('/*DATA*/null',data).replace('{{M}}',str(M)).replace('{{RS}}',str(RS)).replace('{{X}}',str(len(sel['X']))).replace('{{N}}',str(len(rows)))
 P=D+'data/pricing.json'
 html=html.replace('/*FZ*/{}',json.dumps(FZ))
-if os.path.exists(P): html=html.replace('/*PRICING*/null',json.dumps(json.load(open(P)),ensure_ascii=False).replace('</','<\\/'))
+if os.path.exists(P):
+    _pr=json.load(open(P));_ex=D+'data/pricing_extra.json'
+    if os.path.exists(_ex):
+        _have={x['no'] for x in _pr};_pr+= [x for x in json.load(open(_ex)) if x['no'] not in _have]
+    html=html.replace('/*PRICING*/null',json.dumps(_pr,ensure_ascii=False).replace('</','<\\/'))
 DOC=D+'data/docs.json'
 html=html.replace('/*DOCS*/{}',json.dumps(json.load(open(DOC)),ensure_ascii=False).replace('</','<\\/') if os.path.exists(DOC) else '{}')
 open(D+'../index.html','w').write(html)
