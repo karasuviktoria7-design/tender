@@ -37,5 +37,7 @@ html=open(D+'site_template.html').read().replace('/*DATA*/null',data).replace('{
 P=D+'data/pricing.json'
 html=html.replace('/*FZ*/{}',json.dumps(FZ))
 if os.path.exists(P): html=html.replace('/*PRICING*/null',json.dumps(json.load(open(P)),ensure_ascii=False).replace('</','<\\/'))
+DOC=D+'data/docs.json'
+html=html.replace('/*DOCS*/{}',json.dumps(json.load(open(DOC)),ensure_ascii=False).replace('</','<\\/') if os.path.exists(DOC) else '{}')
 open(D+'../index.html','w').write(html)
 print('ok',len(rows))
