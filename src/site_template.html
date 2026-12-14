@@ -77,7 +77,7 @@ section{padding:clamp(28px,4vw,48px) 0}
 .p-cat{background:color-mix(in srgb,var(--cc) 14%,transparent);color:var(--cc)}
 .cd{margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mut)}
 .cd.hot{color:var(--bad)}
-.tc h3{font-size:19px;font-weight:800;line-height:1.25}
+.tcs:empty{display:none}.tcs{margin:10px 0 2px;padding:8px 10px;border-radius:10px;background:#f8fafc;border-left:4px solid var(--sc,var(--c1));font-size:13px;line-height:1.35;text-align:left}.tcs .stt{margin-right:6px}.tcs .tn{display:block;margin-top:4px;color:#334155;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.tc h3{font-size:19px;font-weight:800;line-height:1.25}
 .cust{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:8px}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}.dot.g{background:var(--ok)}.dot.y{background:var(--warn)}.dot.r{background:var(--bad)}.dot.n{background:#94a3b8}.p-q{background:#e2e8f0;color:#334155}
 .mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -356,7 +356,8 @@ const SB_URL='https://acleeoxwariruexkxgiy.supabase.co',SB_KEY='sb_publishable_i
 const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
 let DB={},USER=null;
 const fd=d=>d?d.split('-').reverse().join('.'):'';
-const renderReg=()=>{R.forEach(t=>{t.st=(DB[t.no]&&DB[t.no].status)||'work'});
+const paintCards=()=>{document.querySelectorAll('.tcs').forEach(el=>{const d=DB[el.dataset.st];if(!d||(!d.note&&(!d.status||d.status==='work'))){el.innerHTML='';return}const s=SS[d.status||'work']||SS.work;el.style.setProperty('--sc',s[1]);el.innerHTML='<span class="stt" style="--sc:'+s[1]+'">'+s[0]+'</span>'+(d.our_price?'<b>наша цена '+Number(d.our_price).toLocaleString('ru')+' ₽</b>':'')+(d.note?'<span class="tn">'+esc(d.note)+'</span>':'')})};
+const renderReg=()=>{paintCards();R.forEach(t=>{t.st=(DB[t.no]&&DB[t.no].status)||'work'});
 document.getElementById('rst').innerHTML=Object.entries(SS).map(([k,v])=>'<span class="rs" style="--sc:'+v[1]+'"><i></i>'+v[0]+' <b>'+R.filter(t=>t.st===k).length+'</b></span>').join('');
 const L=['№','Закупка','Группа','Статус','Подача до','НМЦ','Итоги','Договор','Наша цена'];
 document.querySelector('#regt tbody').innerHTML=R.map(t=>{const s=SS[t.st];const cells=['<button data-no="'+t.no+'">'+t.no+'</button>',esc(t.sh)+' · '+esc(t.s)+' <span class="pill '+(t.fz==='223'?'p-223':'p-com')+'" style="padding:1px 8px">'+(t.fz==='223'?'223‑ФЗ':'Коммерч.')+'</span>',t.g==='main'?'Основная':'Резерв','<span class="stt" style="--sc:'+s[1]+'">'+s[0]+': '+ST[STAGE][0].toLowerCase()+'</span>',esc(t.dl),esc((t.nmc||['—'])[0]),esc((DB[t.no]&&fd(DB[t.no].due_result))||RES[t.no]||'дата не объявлена'),esc((DB[t.no]&&fd(DB[t.no].due_contract))||SIGN[t.no]||'по итогам'),(DB[t.no]&&DB[t.no].our_price)?esc(Number(DB[t.no].our_price).toLocaleString('ru-RU')+' ₽'):'—'];return '<tr>'+cells.map((c,i)=>'<td data-l="'+L[i]+'"'+(i===0||i===4?' class="n"':'')+'>'+c+'</td>').join('')+'</tr>'}).join('')};
