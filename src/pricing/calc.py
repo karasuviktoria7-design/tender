@@ -15,7 +15,7 @@ for t in T:
     nsite=sum(1 for p in t['pos'] if p[5]=='site'); nok=sum(1 for p in t['pos'] if p[5]=='ok')
     full = nreq==0
     nmc=t['nmc']
-    r=dict(no=t['no'],title=t['title'],dl=t['dl'],nmc=nmc,bids=t['bids'],sub=t['sub'],deliv=t['deliv'],flags=t['flags'],dcost=t['delivery_cost'],drows=[dict(w=x[0],kg=x[1],m3=x[2],how=x[3],c=x[4],src=x[5]) for x in t.get('deliv_rows',[])],
+    r=dict(no=t['no'],title=t['title'],dl=t['dl'],nmc=nmc,bids=t['bids'],sub=t['sub'],deliv=t['deliv'],flags=t['flags'],cmp=t.get('cmp'),dcost=t['delivery_cost'],drows=[dict(w=x[0],kg=x[1],m3=x[2],how=x[3],c=x[4],src=x[5]) for x in t.get('deliv_rows',[])],
            cost=round(cost),nok=nok,nsite=nsite,nest=nest,nreq=nreq,npos=len(t['pos']),full=full,
            pos=[dict(n=p[0],q=p[1],u=p[2],nmc=round(p[3]*VAT,2) if p[3] else None,c=p[4] or None,s=p[5],src=p[6],m=p[7] if len(p)>7 else '',so=p[8] if len(p)>8 else '',a=p[9] if len(p)>9 else '') for p in t['pos']])
     if full and nmc:
