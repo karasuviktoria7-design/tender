@@ -36,6 +36,7 @@ data=json.dumps({'R':rows,'X':sel['X'],'FZ':FZ},ensure_ascii=False).replace('</'
 html=open(D+'site_template.html').read().replace('/*DATA*/null',data).replace('{{M}}',str(M)).replace('{{RS}}',str(RS)).replace('{{X}}',str(len(sel['X']))).replace('{{N}}',str(len(rows)))
 P=D+'data/pricing.json'
 html=html.replace('/*FZ*/{}',json.dumps(FZ))
+html=html.replace('/*READY*/[]',json.dumps(json.load(open(D+'data/ready.json')),ensure_ascii=False).replace('</','<\\/'))
 if os.path.exists(P):
     _pr=json.load(open(P));_ex=D+'data/pricing_extra.json'
     if os.path.exists(_ex):

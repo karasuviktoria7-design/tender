@@ -199,7 +199,7 @@ textarea:focus{outline:2px solid var(--c1)}
 
 <header class="top"><div class="wrap topin">
 <a class="brand" href="#top"><span class="logo"><svg class="i"><use href="#i-shield"/></svg></span><span><b>Тендерный ассистент</b><small>B2B-Center · отбор и подготовка заявок</small></span></a>
-<nav class="nav"><a href="#stages">Этапы</a><a href="#list">Закупки</a><a href="#fz223">223-ФЗ</a><a href="#tasks">Задания</a><a href="#reg">Реестр</a><a href="#cal-s">Календарь</a><a href="#rules">Как отбираем</a><a href="#out">Не берём</a></nav>
+<nav class="nav"><a href="#ready">Готовы к подаче</a><a href="#stages">Этапы</a><a href="#list">Закупки</a><a href="#fz223">223-ФЗ</a><a href="#tasks">Задания</a><a href="#reg">Реестр</a><a href="#cal-s">Календарь</a><a href="#rules">Как отбираем</a><a href="#out">Не берём</a></nav>
 <span class="rgt"><a class="datechip reportchip" href="./report/">Отчёт дня</a><span class="datechip" id="today">8 декабря 2026</span><button class="authb" id="authb">Войти</button></span><div class="authp" id="authp"></div>
 </div></header>
 
@@ -215,6 +215,12 @@ textarea:focus{outline:2px solid var(--c1)}
 <a class="kpi next" href="#list" id="nextk"><b>—</b><span>до ближайшего срока</span></a>
 </div>
 </div></div>
+
+<section id="ready"><div class="wrap">
+<h2>Готовы к подаче</h2>
+<p class="sub">Закупки, по которым расчёт и комплект документов готовы. Чтобы закупка попала сюда, нужен статус «К подаче»: скажи об этом ассистенту, он добавит её сюда и создаст папку с номером на Рабочем столе (Тендеры / К подаче).</p>
+<div class="grid" id="readyg"></div>
+</div></section>
 
 <section id="stages"><div class="wrap">
 <h2>Этапы системы</h2>
@@ -420,4 +426,6 @@ const load=async()=>{if(!sb)return;const {data}=await sb.from('tender_state').se
 if(sb){sb.auth.getSession().then(({data})=>{USER=data.session?data.session.user:null;paintAuth();route();loadTasks()});sb.auth.onAuthStateChange((e,ses)=>{USER=ses?ses.user:null;paintAuth();loadTasks();if(ap)ap.classList.remove('open')});load().then(route)}else route();
 }
 </script>
+<script>(function(){const R=/*READY*/[];const f=n=>Math.round(n).toLocaleString('ru-RU').replace(/\u00a0/g,' ');const e=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const g=document.getElementById('readyg');if(!g)return;
+g.innerHTML=R.length?R.map(t=>'<article class="card" style="border-left:6px solid var(--ok)"><div style="font-size:12px;color:var(--mut)">'+e(t.customer)+'</div><h3 style="margin:2px 0 6px"><a href="#t'+e(t.no)+'">№ '+e(t.no)+'</a> · '+e(t.title)+'</h3><div style="font-size:14px"><b>Подача до '+e(t.dl)+'</b></div><div style="font-size:22px;font-weight:800;margin:6px 0">'+f(t.price)+' ₽ <small style="font-size:12px;font-weight:600;color:var(--mut)">без НДС, маржа '+t.margin+'%</small></div><div style="font-size:12px;color:var(--mut)">'+e(t.cost)+'</div><p style="font-size:13px;margin:8px 0">'+e(t.items)+'</p><b style="font-size:13px">Что осталось сделать:</b><ul style="font-size:13px;margin:4px 0 8px 18px;padding:0">'+t.todo.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul><div style="font-size:12px;color:var(--mut)">📁 Папка: Рабочий стол / '+e(t.folder)+'</div></article>').join(''):'<p class="note">Пока нет закупок, готовых к подаче.</p>'})();</script>
 </body></html>
