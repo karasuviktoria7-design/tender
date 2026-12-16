@@ -18,9 +18,7 @@
   "calc": "4718966",
   "price_vat": 435865.76,
   "deliv": 32000,
-  "deliv_nov": 26229.51,
-  "total_vat": 481580.05,
-  "total_nov": 394737.74
+  "deliv_nov": 26229.51
  },
  {
   "no": "4718841",
@@ -40,8 +38,6 @@
   "calc": "4718841",
   "price_vat": 854122.05,
   "deliv": 46000,
-  "deliv_nov": 37704.92,
-  "total_vat": 919836.34,
-  "total_nov": 753964.21
+  "deliv_nov": 37704.92
  }
 ]
