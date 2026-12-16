@@ -18,7 +18,11 @@
   "calc": "4718966",
   "price_vat": 435865.76,
   "deliv": 32000,
-  "deliv_nov": 26229.51
+  "deliv_nov": 26229.51,
+  "kp": {
+   "docx": "kp/KP-4718966.docx",
+   "pdf": "kp/KP-4718966.pdf"
+  }
  },
  {
   "no": "4718841",
@@ -38,6 +42,10 @@
   "calc": "4718841",
   "price_vat": 854122.05,
   "deliv": 46000,
-  "deliv_nov": 37704.92
+  "deliv_nov": 37704.92,
+  "kp": {
+   "docx": "kp/KP-4718841.docx",
+   "pdf": "kp/KP-4718841.pdf"
+  }
  }
 ]
