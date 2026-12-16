@@ -43,5 +43,7 @@ if os.path.exists(P):
     html=html.replace('/*PRICING*/null',json.dumps(_pr,ensure_ascii=False).replace('</','<\\/'))
 DOC=D+'data/docs.json'
 html=html.replace('/*DOCS*/{}',json.dumps(json.load(open(DOC)),ensure_ascii=False).replace('</','<\\/') if os.path.exists(DOC) else '{}')
+_RD=D+'data/ready.json'
+html=html.replace('/*READY*/[]',json.dumps(json.load(open(_RD)),ensure_ascii=False).replace('</','<\\/') if os.path.exists(_RD) else '[]')
 open(D+'../index.html','w').write(html)
 print('ok',len(rows))

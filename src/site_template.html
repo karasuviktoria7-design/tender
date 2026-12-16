@@ -199,7 +199,7 @@ textarea:focus{outline:2px solid var(--c1)}
 
 <header class="top"><div class="wrap topin">
 <a class="brand" href="#top"><span class="logo"><svg class="i"><use href="#i-shield"/></svg></span><span><b>Тендерный ассистент</b><small>B2B-Center · отбор и подготовка заявок</small></span></a>
-<nav class="nav"><a href="#stages">Этапы</a><a href="#list">Закупки</a><a href="#fz223">223-ФЗ</a><a href="#tasks">Задания</a><a href="#reg">Реестр</a><a href="#cal-s">Календарь</a><a href="#rules">Как отбираем</a><a href="#out">Не берём</a></nav>
+<nav class="nav"><a href="#stages">Этапы</a><a href="#ready">К подаче</a><a href="#list">Закупки</a><a href="#fz223">223-ФЗ</a><a href="#tasks">Задания</a><a href="#reg">Реестр</a><a href="#cal-s">Календарь</a><a href="#rules">Как отбираем</a><a href="#out">Не берём</a></nav>
 <span class="rgt"><a class="datechip reportchip" href="./report/">Отчёт дня</a><span class="datechip" id="today">8 декабря 2026</span><button class="authb" id="authb">Войти</button></span><div class="authp" id="authp"></div>
 </div></header>
 
@@ -222,6 +222,11 @@ textarea:focus{outline:2px solid var(--c1)}
 <div class="pipe" id="pipe"></div>
 </div></section>
 
+<section id="ready" style="padding-top:0"><div class="wrap">
+<h2>Готовы к подаче <em id="nready" style="font-style:normal;opacity:.6"></em></h2>
+<p class="sub">Расчёт и текст «Доставки» готовы. Ничего не подано: подача только по слову Виктории. Файлы лежат в папке закупки на Mac.</p>
+<div class="grid" id="gready"></div>
+</div></section>
 <section id="list" style="padding-top:0"><div class="wrap">
 <h2>Отобранные закупки</h2>
 <p class="sub">Отсортированы по сроку подачи. Полоса слева: зелёная — основная, жёлтая — резерв.</p>
@@ -419,5 +424,9 @@ document.getElementById('tk_list').addEventListener('click',async e=>{const b=e.
 const load=async()=>{if(!sb)return;const {data}=await sb.from('tender_state').select('*');if(data){DB={};data.forEach(r=>DB[r.no]=r);renderReg()}};
 if(sb){sb.auth.getSession().then(({data})=>{USER=data.session?data.session.user:null;paintAuth();route();loadTasks()});sb.auth.onAuthStateChange((e,ses)=>{USER=ses?ses.user:null;paintAuth();loadTasks();if(ap)ap.classList.remove('open')});load().then(route)}else route();
 }
+
+(function(){const RD=/*READY*/[];const g=document.getElementById('gready');document.getElementById('nready').textContent=RD.length?'('+RD.length+')':'';
+const e=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;'),f=x=>x.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+g.innerHTML=RD.length?RD.map(t=>'<div class="tc" style="cursor:default;--gc:var(--ok)"><div class="row"><span class="pill p-no">№ '+t.no+'</span><span class="pill p-main">Готово к подаче</span></div><h3>'+e(t.title)+'</h3><p>Срок: <b>'+e(t.dl)+'</b></p><p>'+e(t.cond)+' Маржа '+e(t.margin)+'.</p><table style="width:100%;border-collapse:collapse;font-size:12.5px"><tr><th style="text-align:left">№</th><th style="text-align:left">Позиция</th><th>Кол-во</th><th>Цена без НДС</th></tr>'+t.pos.map(p=>'<tr style="border-top:1px solid #e2e8f0"><td>'+p.n+'</td><td>'+e(p.name)+(p.m!=='точно по ТЗ'?' <i>('+e(p.m)+')</i>':'')+'</td><td style="text-align:right">'+p.q+'</td><td style="text-align:right;white-space:nowrap">'+f(p.p)+'</td></tr>').join('')+'</table><p><b>Итого: '+f(t.tot)+' ₽ без НДС</b> ('+f(t.totv)+' ₽ с НДС)</p>'+(t.skip.length?'<p style="color:#b91c1c">Не подаём: '+t.skip.map(e).join('; ')+'</p>':'')+'<p><b>Доставка (текст):</b> '+e(t.deliv)+'</p><p>Файлы: '+e(t.folder)+'</p><p><a href="'+t.url+'" target="_blank" rel="noopener">Открыть закупку на B2B</a></p></div>').join(''):'<p class="note">Пока нет закупок, готовых к подаче.</p>';})();
 </script>
 </body></html>
