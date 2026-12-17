@@ -199,7 +199,7 @@ textarea:focus{outline:2px solid var(--c1)}
 
 <header class="top"><div class="wrap topin">
 <a class="brand" href="#top"><span class="logo"><svg class="i"><use href="#i-shield"/></svg></span><span><b>Тендерный ассистент</b><small>B2B-Center · отбор и подготовка заявок</small></span></a>
-<nav class="nav"><a href="#ready">Готовы к подаче</a><a href="#stages">Этапы</a><a href="#list">Закупки</a><a href="#fz223">223-ФЗ</a><a href="#tasks">Задания</a><a href="#reg">Реестр</a><a href="#cal-s">Календарь</a><a href="#rules">Как отбираем</a><a href="#out">Не берём</a></nav>
+<nav class="nav"><a href="#ready">Готовы к подаче</a><a href="#stages">Этапы</a><a href="#list">Закупки</a><a href="#fz223">223-ФЗ</a><a href="#tasks">Задания</a><a href="#reg">Реестр</a><a href="#allreg">Общий реестр</a><a href="#cal-s">Календарь</a><a href="#rules">Как отбираем</a><a href="#out">Не берём</a></nav>
 <span class="rgt"><a class="datechip reportchip" href="./report/">Отчёт дня</a><span class="datechip" id="today">{{DATE}}</span><button class="authb" id="authb">Войти</button></span><div class="authp" id="authp"></div>
 </div></header>
 
@@ -259,6 +259,16 @@ textarea:focus{outline:2px solid var(--c1)}
 <div class="tw"><table class="reg stack" id="regt"><thead><tr><th>№</th><th>Закупка</th><th>Группа</th><th>Статус</th><th>Подача до</th><th>НМЦ</th><th>Итоги</th><th>Договор</th><th>Наша цена</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
+<section id="allreg" style="padding-top:0"><div class="wrap">
+<h2>Общий реестр процедур компании</h2>
+<p class="sub">Все процедуры, поданные компанией с 2022 года на всех площадках (реестр Марины, файл «Справочники/Реестр процедур общий (Марина).xlsx»). Итог определён по примечаниям: «выиграли» — где написано «выигран», «1е место», «победитель».</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><input id="ar_q" placeholder="Поиск: номер, заказчик, товар, площадка" style="flex:1;min-width:220px;padding:8px;border:1px solid var(--line,#ccc);border-radius:8px"><select id="ar_y" style="padding:8px;border-radius:8px"><option value="">Все годы</option><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option></select><select id="ar_r" style="padding:8px;border-radius:8px"><option value="">Все итоги</option><option value="win">Выиграли</option><option value="lost">Не выиграли / отклонены</option><option value="none">Итог не указан</option></select></div>
+<div id="ar_n" class="note"></div>
+<div class="tw"><table class="reg stack"><thead><tr><th>Дата</th><th>№ процедуры</th><th>Заказчик / предмет</th><th>Кто подал</th><th>Площадка, итоги, примечания</th><th>Итог</th></tr></thead><tbody id="ar_b"></tbody></table></div>
+<button id="ar_more" style="margin-top:8px;padding:8px 14px;border-radius:8px;border:1px solid var(--line,#ccc);background:none;cursor:pointer">Показать ещё</button>
+</div></section>
+<script>(function(){const A=/*ALLREG*/[];const e=x=>String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const k=d=>d?d.slice(6)+d.slice(3,5)+d.slice(0,2):'';A.sort((a,b)=>k(b.d).localeCompare(k(a.d)));let lim=100;const q=document.getElementById('ar_q'),y=document.getElementById('ar_y'),r=document.getElementById('ar_r'),b=document.getElementById('ar_b'),n=document.getElementById('ar_n'),m=document.getElementById('ar_more');const RL={win:['Выиграли','var(--ok)'],lost:['Нет','var(--mut)'],'':['—','var(--mut)']};
+const draw=()=>{const s=q.value.trim().toLowerCase();const L=A.filter(o=>(!y.value||o.d.endsWith(y.value))&&(!r.value||(r.value==='none'?!o.res:o.res===r.value))&&(!s||(o.no+' '+o.t+' '+o.s+' '+o.who).toLowerCase().includes(s)));const w=L.filter(o=>o.res==='win').length;n.textContent='Найдено '+L.length+' процедур, из них выиграно '+w+'.';b.innerHTML=L.slice(0,lim).map(o=>{const x=RL[o.res||''];return '<tr><td>'+e(o.d)+'</td><td>'+e(o.no)+'</td><td>'+e(o.t)+'</td><td>'+e(o.who)+'</td><td style="font-size:12px">'+e(o.s)+'</td><td><b style="color:'+x[1]+'">'+x[0]+'</b></td></tr>'}).join('');m.style.display=L.length>lim?'':'none'};[q,y,r].forEach(el=>el.addEventListener('input',()=>{lim=100;draw()}));m.addEventListener('click',()=>{lim+=200;draw()});draw()})();</script>
 <section id="cal-s" style="padding-top:0"><div class="wrap">
 <h2>Календарь подачи</h2>
 <p class="sub">Время московское, оно совпадает с вашим.</p>
