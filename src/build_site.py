@@ -35,7 +35,7 @@ import datetime,json as _j
 _MS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']
 _n=datetime.datetime.utcnow()+datetime.timedelta(hours=3)
 TODAY='%d %s %d'%(_n.day,_MS[_n.month-1],_n.year)
-NR=len(_j.load(open(D+'data/ready.json',encoding='utf-8')))
+NR=len([t for t in _j.load(open(D+'data/ready.json',encoding='utf-8')) if not t.get('sent')])
 RW='закупка' if NR%10==1 and NR%100!=11 else ('закупки' if 2<=NR%10<=4 and not 11<=NR%100<=14 else 'закупок')
 M=sum(r['g']=='main' for r in rows); RS=len(rows)-M
 data=json.dumps({'R':rows,'X':sel['X'],'FZ':FZ},ensure_ascii=False).replace('</','<\\/')
