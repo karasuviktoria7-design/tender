@@ -31,9 +31,15 @@ for r in rows:
     r['winfee']=r.get('winfee')  # плата за победу, если закупка с ней
 FZ={r['no']:r['fz'] for r in rows}
 for n in F223: FZ[n]='223'
+import datetime,json as _j
+_MS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']
+_n=datetime.datetime.utcnow()+datetime.timedelta(hours=3)
+TODAY='%d %s %d'%(_n.day,_MS[_n.month-1],_n.year)
+NR=len(_j.load(open(D+'data/ready.json',encoding='utf-8')))
+RW='закупка' if NR%10==1 and NR%100!=11 else ('закупки' if 2<=NR%10<=4 and not 11<=NR%100<=14 else 'закупок')
 M=sum(r['g']=='main' for r in rows); RS=len(rows)-M
 data=json.dumps({'R':rows,'X':sel['X'],'FZ':FZ},ensure_ascii=False).replace('</','<\\/')
-html=open(D+'site_template.html').read().replace('/*DATA*/null',data).replace('{{M}}',str(M)).replace('{{RS}}',str(RS)).replace('{{X}}',str(len(sel['X']))).replace('{{N}}',str(len(rows)))
+html=open(D+'site_template.html').read().replace('/*DATA*/null',data).replace('{{M}}',str(M)).replace('{{RS}}',str(RS)).replace('{{X}}',str(len(sel['X']))).replace('{{N}}',str(len(rows))).replace('{{DATE}}',TODAY).replace('{{R}}',str(NR)).replace('{{RW}}',RW)
 P=D+'data/pricing.json'
 html=html.replace('/*FZ*/{}',json.dumps(FZ))
 html=html.replace('/*READY*/[]',json.dumps(json.load(open(D+'data/ready.json')),ensure_ascii=False).replace('</','<\\/'))
