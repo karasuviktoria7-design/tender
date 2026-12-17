@@ -39,7 +39,7 @@ NR=len([t for t in _j.load(open(D+'data/ready.json',encoding='utf-8')) if not t.
 RW='закупка' if NR%10==1 and NR%100!=11 else ('закупки' if 2<=NR%10<=4 and not 11<=NR%100<=14 else 'закупок')
 M=sum(r['g']=='main' for r in rows); RS=len(rows)-M
 data=json.dumps({'R':rows,'X':sel['X'],'FZ':FZ},ensure_ascii=False).replace('</','<\\/')
-html=open(D+'site_template.html').read().replace('/*DATA*/null',data).replace('{{M}}',str(M)).replace('{{RS}}',str(RS)).replace('{{X}}',str(len(sel['X']))).replace('{{N}}',str(len(rows))).replace('{{DATE}}',TODAY).replace('{{R}}',str(NR)).replace('{{RW}}',RW)
+html=open(D+'site_template.html').read().replace('/*DATA*/null',data).replace('{{M}}',str(M)).replace('{{RS}}',str(RS)).replace('{{X}}',str(len(sel['X']))).replace('{{N}}',str(len(rows))).replace('{{DATE}}',TODAY).replace('{{R}}',str(NR)).replace('{{RW}}',RW).replace('/*ALLREG*/[]',json.dumps(json.load(open(D+'data/registry_all.json',encoding='utf-8')),ensure_ascii=False).replace('</','<\\/'))
 P=D+'data/pricing.json'
 html=html.replace('/*FZ*/{}',json.dumps(FZ))
 html=html.replace('/*READY*/[]',json.dumps(json.load(open(D+'data/ready.json')),ensure_ascii=False).replace('</','<\\/'))
