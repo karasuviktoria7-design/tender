@@ -380,7 +380,7 @@ const wd=['вс','пн','вт','ср','чт','пт','сб'];let cal='';
 for(let d=9;d<=17;d++){const ts=R.filter(t=>+t.dl.split('.')[0]===d);cal+='<div class="day'+(ts.length?'':' empty')+'"><span class="dn">'+d+'</span><span class="dw">'+wd[new Date(Date.UTC(2026,11,d)).getUTCDay()]+'</span>'+ts.map(t=>'<button class="ck" data-no="'+t.no+'" style="--gc:'+gc(t)+'"><b>'+esc(t.dl.split(' ')[1])+(t.fz==='223'?' · 223':'')+'</b>'+esc(t.sh)+'</button>').join('')+'</div>'}
 document.getElementById('cal').innerHTML=cal;
 document.getElementById('excl').innerHTML=X.map(x=>'<div class="ex"><b>№ '+esc(x[0])+' · '+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div>').join('');
-const SS={work:['В работе','var(--c1)'],sent:['Подано','var(--c2)'],wait:['Ждём итогов','var(--c3)'],won:['Выиграли','var(--c6)'],signed:['Договор подписан','#047857'],lost:['Не выиграли','var(--mut)']};
+const SS={work:['В работе','var(--c1)'],ready:['Готово к подаче','var(--c4)'],sent:['Подано','var(--c2)'],wait:['Ждём итогов','var(--c3)'],won:['Выиграли','var(--c6)'],signed:['Договор подписан','#047857'],lost:['Не выиграли','var(--mut)']};
 const RES={'4713508':'29.12.2026','4709231':'15.01.2027, рассмотрение 28.12'};
 const SIGN={'4712607':'проект договора готов, без разногласий','4708028':'форма договора обязательна','4706986':'рамочный договор приложен'};
 const SB_URL='https://acleeoxwariruexkxgiy.supabase.co',SB_KEY='sb_publishable_ihrDzCGXTGIfG4kNNg0akw_nAeTlFez';
