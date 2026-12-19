@@ -6,7 +6,9 @@ cat={'4706986':'arm','4712607':'arm','4702292':'arm','4698994':'arm','4712919':'
 rows=[]
 CUTOFF=(12,20)  # 19.12: подача не раньше 20.12
 def _ok(dl):
-    d,m=dl.split()[0].split('.'); return (int(m),int(d))>=CUTOFF
+    p=dl.split()[0].split('.'); d,m=int(p[0]),int(p[1])
+    if m<6: return True  # январь–май следующего года
+    return (m,d)>=CUTOFF
 for g,arr in (('main',sel['T']),('res',sel['T2'])):
     for t in arr:
         r=dict(t); r['g']=g; r['cat']=cat[t['no']]
