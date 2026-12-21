@@ -4,7 +4,10 @@ D=os.path.dirname(os.path.abspath(__file__))+'/'
 sel=json.load(open(D+'data/tenders_sel.json')); pos=json.load(open(D+'data/positions.json'))
 cat={'4706986':'arm','4712607':'arm','4702292':'arm','4698994':'arm','4712919':'san','4713508':'san','4712917':'san','4699649':'san','4711645':'san','4708028':'heat','4709231':'heat','4712179':'pipe','4617721':'auto'}
 rows=[]
-CUTOFF=(12,22)  # 21.12: подача не раньше 22.12
+import datetime as _dt
+_now=_dt.datetime.utcnow()+_dt.timedelta(hours=3)
+CUTOFF=(_now.month,_now.day)  # сегодня по МСК: закупки со сроком сегодня остаются
+READY_NO={str(t.get('no')) for t in json.load(open(D+'data/ready.json',encoding='utf-8'))}
 def _ok(dl):
     p=dl.split()[0].split('.'); d,m=int(p[0]),int(p[1])
     if m<6: return True  # январь–май следующего года
@@ -24,7 +27,7 @@ if os.path.exists(Q):
     for t in json.load(open(Q)):
         r=dict(t); r['flags']=[k[1:] for k in t['key'] if k.startswith('!')]; r['notes']=[k for k in t['key'] if not k.startswith('!')]; del r['key']
         r['pos']={'n':t['npos'],'p':[]}; rows.append(r)
-rows=[r for r in rows if _ok(r['dl'])]
+rows=[r for r in rows if str(r['no']) in READY_NO or _ok(r['dl'])]  # «Готовы к подаче» и поданные всегда открываются
 F223={'4699386','4705157','4707267'}  # 223-ФЗ из расчёта, которых нет в отборе
 for r in rows:
     r['fz']='223' if ('223' in (r.get('type') or '') or r['no'] in F223) else 'com'
