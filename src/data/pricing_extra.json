@@ -6391,7 +6391,7 @@
   "nreq": 23,
   "npos": 23,
   "full": false,
-  "verdict": "no",
+  "verdict": "skip",
   "pos": [
    {
     "n": "СОЕДИНЕНИЕ S-LOK SLM-8M-4R",
@@ -7247,7 +7247,7 @@
   "nreq": 1,
   "npos": 1,
   "full": false,
-  "verdict": "no",
+  "verdict": "skip",
   "pos": [
    {
     "n": "ЗАДВИЖКА СТК-ЗКС DN150 PN25 ЭЛЕКТРОПРИВОД ПОД ПРИВАРКУ",
@@ -7293,7 +7293,7 @@
   "nreq": 1,
   "npos": 1,
   "full": false,
-  "verdict": "no",
+  "verdict": "skip",
   "pos": [
    {
     "n": "ЗАДВИЖКА 30С964НЖ DN500 PN25 ЭЛЕКТРОПРИВОД ПОД ПРИВАРКУ ВОДА",
@@ -7659,7 +7659,7 @@
   "nreq": 2,
   "npos": 2,
   "full": false,
-  "verdict": "no",
+  "verdict": "skip",
   "pos": [
    {
     "n": "Задвижка запорная под приварку DN300 PN63 (Рр 3,14 МПа, 420 °C, 325×8, класс A, L ≤850)",
@@ -7717,7 +7717,7 @@
   "nreq": 2,
   "npos": 2,
   "full": false,
-  "verdict": "no",
+  "verdict": "skip",
   "pos": [
    {
     "n": "ОТВОД 90° СТ20 159*4,5 ГОСТ 17375-01",
@@ -8036,7 +8036,7 @@
   "nreq": 15,
   "npos": 15,
   "full": false,
-  "verdict": "no",
+  "verdict": "skip",
   "pos": [
    {
     "n": "ТЯГА 2-33 ОСТ34-10-729-93",
@@ -8252,7 +8252,7 @@
   "nreq": 5,
   "npos": 14,
   "full": false,
-  "verdict": "no",
+  "verdict": "skip",
   "pos": [
    {
     "n": "Кран шаровый под приварку, ручной DN15 PN16 (КШ.П.015.016-02)",
@@ -8465,7 +8465,7 @@
   "nreq": 20,
   "npos": 22,
   "full": false,
-  "verdict": "no",
+  "verdict": "skip",
   "pos": [
    {
     "n": "Задвижка DN15 PN2,5 МПа фланцевая, ручная, УХЛ4, класс А, с КОФ (30нж99нж)",
