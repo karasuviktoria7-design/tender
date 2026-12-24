@@ -199,7 +199,7 @@ textarea:focus{outline:2px solid var(--c1)}
 
 <header class="top"><div class="wrap topin">
 <a class="brand" href="#top"><span class="logo"><svg class="i"><use href="#i-shield"/></svg></span><span><b>Тендерный ассистент</b><small>B2B-Center · отбор и подготовка заявок</small></span></a>
-<nav class="nav"><a href="https://claude.ai/artifact/6cuogfjcNfJrmQVeXpPgYs" target="_blank" style="font-weight:700">🔥 Чек-лист</a><a href="#ready">Готовы к подаче</a><a href="#stages">Этапы</a><a href="#list">Закупки</a><a href="#fz223">223-ФЗ</a><a href="#tasks">Задания</a><a href="#reg">Реестр</a><a href="#allreg">Общий реестр</a><a href="#cal-s">Календарь</a><a href="#rules">Как отбираем</a><a href="#out">Не берём</a></nav>
+<nav class="nav"><a href="#check" style="font-weight:700">🔥 Чек-лист</a><a href="#ready">Готовы к подаче</a><a href="#stages">Этапы</a><a href="#list">Закупки</a><a href="#fz223">223-ФЗ</a><a href="#tasks">Задания</a><a href="#reg">Реестр</a><a href="#allreg">Общий реестр</a><a href="#cal-s">Календарь</a><a href="#rules">Как отбираем</a><a href="#out">Не берём</a></nav>
 <span class="rgt"><a class="datechip reportchip" href="./report/">Отчёт дня</a><span class="datechip" id="today">{{DATE}}</span><button class="authb" id="authb">Войти</button></span><div class="authp" id="authp"></div>
 </div></header>
 
@@ -216,6 +216,9 @@ textarea:focus{outline:2px solid var(--c1)}
 </div>
 </div></div>
 
+<section id="check"><div class="wrap"><h2>🔥 Чек-лист заявок</h2><p class="note">Сроки по возрастанию внутри группы. Номер ведёт в карточку закупки ниже. Обновляется каждое утро.</p><div id="chk"></div></div></section>
+<style>#chk h3{margin:22px 0 8px;font-size:17px}#chk .cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}#chk .cc{background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 1px 3px #0002}#chk .cc .hh{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#chk .cc .nn{font-weight:700}#chk .cc .dd{color:#a33;font-size:13px}#chk .cc .tt{font-weight:600;margin:4px 0}#chk .cc p{margin:3px 0;font-size:13px}#chk .cc i{font-style:normal;font-weight:600;color:#667}</style>
+<script>(function(){const C=/*CHECKLIST*/[];const el=document.getElementById('chk');if(!el)return;const e=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const G=[['ask','🔥 Запросить / собрать'],['go','✅ Готово к подаче'],['decide','❓ Нужно решение'],['calc','🧮 Считаем'],['done','📨 Подано'],['skip','✖ Пропуск / не подано']];el.innerHTML=G.map(([k,t])=>{const rs=C.filter(r=>r.act===k).sort((a,b)=>(a.k||'').localeCompare(b.k||''));if(!rs.length)return '';return '<h3>'+t+' <small style="color:#778;font-weight:400">'+rs.length+'</small></h3><div class="cg">'+rs.map(r=>'<div class="cc" onclick="location.hash=\'t'+e(r.no)+'\'" style="cursor:pointer"><div class="hh"><a class="nn" href="#t'+e(r.no)+'">'+e(r.no)+'</a><span class="dd">'+e(r.dl)+'</span></div><div class="tt">'+e(r.name||'—')+'</div>'+[['razb','Разбор:'],['calc','Расчёт:'],['todo','Что делать:']].filter(x=>r[x[0]]).map(x=>'<p><i>'+x[1]+'</i> '+e(r[x[0]])+'</p>').join('')+'</div>').join('')+'</div>'}).join('')})();</script>
 <section id="ready"><div class="wrap">
 <h2>Готовы к подаче</h2>
 <p class="sub">Закупки, по которым расчёт и комплект документов готовы. Чтобы закупка попала сюда, нужен статус «К подаче»: скажи об этом ассистенту, он добавит её сюда и создаст папку с номером на Рабочем столе (Тендеры / К подаче).</p>
