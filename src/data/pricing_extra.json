@@ -4921,7 +4921,7 @@
   "nreq": 3,
   "npos": 6,
   "full": false,
-  "verdict": "req",
+  "verdict": "skip",
   "pos": [
    {
     "n": "Клапан 15нж65нж Ду32",
