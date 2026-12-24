@@ -47,7 +47,10 @@ data=json.dumps({'R':rows,'X':sel['X'],'FZ':FZ},ensure_ascii=False).replace('</'
 html=open(D+'site_template.html').read().replace('/*DATA*/null',data).replace('{{M}}',str(M)).replace('{{RS}}',str(RS)).replace('{{X}}',str(len(sel['X']))).replace('{{N}}',str(len(rows))).replace('{{DATE}}',TODAY).replace('{{R}}',str(NR)).replace('{{RW}}',RW).replace('/*ALLREG*/[]',json.dumps(json.load(open(D+'data/registry_all.json',encoding='utf-8')),ensure_ascii=False).replace('</','<\\/'))
 P=D+'data/pricing.json'
 html=html.replace('/*FZ*/{}',json.dumps(FZ))
-html=html.replace('/*CHECKLIST*/[]',json.dumps((lambda d:d if isinstance(d,list) else d.get('rows',d))(json.load(open(D+'data/checklist.json'))),ensure_ascii=False).replace('</','<\\/'))
+_CL=(lambda d:d if isinstance(d,list) else d.get('rows',d))(json.load(open(D+'data/checklist.json')))
+_G={str(r['no']):r.get('g') for r in json.load(open(D+'data/tenders_quick.json'))}
+for _r in _CL: _r['g']=_G.get(str(_r['no']))
+html=html.replace('/*CHECKLIST*/[]',json.dumps(_CL,ensure_ascii=False).replace('</','<\\/'))
 html=html.replace('/*READY*/[]',json.dumps(json.load(open(D+'data/ready.json')),ensure_ascii=False).replace('</','<\\/'))
 if os.path.exists(P):
     _pr=json.load(open(P));_ex=D+'data/pricing_extra.json'
