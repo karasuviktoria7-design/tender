@@ -205,12 +205,14 @@ textarea:focus{outline:2px solid var(--c1)}
 
 <div class="intro" id="top"><div class="wrap introg">
 <div>
-<h1>Данные на {{DATE}}: к подаче {{R}} {{RW}}, в отборе {{M}} основных и {{RS}} в резерве</h1>
+<h1>Данные на {{DATE}}: новых найдено {{K_NEW}}, подано в этом месяце {{K_SENT}}, в просчёте {{K_CALC}}, на рассмотрении {{K_WAIT}}</h1>
 <p>Это рабочая система по площадке B2B-Center. Каждый день она ищет закупки по номенклатуре ваших прайсов, проверяет условия, документы и заказчика, отбирает те, где будет договор, затем считает цену, находит недостающие позиции у поставщиков и готовит документы к подаче. Нажмите на любую закупку, чтобы открыть досье.</p>
 </div>
 <div class="kpis">
-<a class="kpi ok" href="#list" data-go="main"><b>{{M}}</b><span>Основные: будет договор</span></a>
-<a class="kpi warn" href="#list" data-go="res"><b>{{RS}}</b><span>Резерв: договор не гарантирован</span></a>
+<a class="kpi ok" href="#list"><b>{{K_NEW}}</b><span>Новых найдено сегодня</span></a>
+<a class="kpi warn" href="#list"><b>{{K_SENT}}</b><span>Подано в этом месяце</span></a>
+<a class="kpi ok" href="#list"><b>{{K_CALC}}</b><span>В просчёте (запросить и считаем)</span></a>
+<a class="kpi warn" href="#list"><b>{{K_WAIT}}</b><span>На рассмотрении, ждём итогов</span></a>
 <a class="kpi bad" href="#out"><b>{{X}}</b><span>Не берём</span></a>
 <a class="kpi next" href="#list" id="nextk"><b>—</b><span>до ближайшего срока</span></a>
 </div>
