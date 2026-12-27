@@ -3208,7 +3208,7 @@
   "nreq": 43,
   "npos": 148,
   "full": false,
-  "verdict": "req",
+  "verdict": "skip",
   "pos": [
    {
     "n": "Втулка под фланец 63 ПЭ100 sdr 11",
